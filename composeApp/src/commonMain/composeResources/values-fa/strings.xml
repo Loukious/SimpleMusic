@@ -145,7 +145,7 @@
     <string name="developer_blog">وبلاگ توسعه دهنده</string>
     <string name="developer_blog_tagline">یادداشت‌های توسعه، آموزش‌ها و پشت صحنه را بخوانید</string>
     <string name="blog_promo_title">چیزی تازه از توسعه‌دهنده</string>
-    <string name="blog_promo_message">وبلاگ SimpMusic را در simpmusic.org راه انداختم — داستان پشت SimpMusic، نوشته‌های عمیق دربارهٔ فناوری موسیقی و یادداشت‌های مهندسی را آنجا به اشتراک می‌گذارم. اگر کنجکاوید سری بزنید ✨</string>
+    <string name="blog_promo_message">وبلاگ SimpleMusic را در simpmusic.org راه انداختم — داستان پشت SimpleMusic، نوشته‌های عمیق دربارهٔ فناوری موسیقی و یادداشت‌های مهندسی را آنجا به اشتراک می‌گذارم. اگر کنجکاوید سری بزنید ✨</string>
     <string name="visit_blog">دیدن وبلاگ</string>
     <string name="paypal">پی‌پال</string>
     <string name="title">عنوان</string>
@@ -167,7 +167,7 @@
     <string name="albums_inArtist">آلبوم‌ها</string>
     <string name="singles_inArtist">تک‌آهنگ‌ها</string>
     <string name="fans_might_also_like_inArtist">طرفداران ممکن است همچنین دوست داشته باشند</string>
-    <string name="crash_log">SimpMusic دچار مشکل شد. بابت این مشکل متاسفیم.\nگزارش خرابی را به
+    <string name="crash_log">SimpleMusic دچار مشکل شد. بابت این مشکل متاسفیم.\nگزارش خرابی را به
     توسعه‌دهنده ارسال کنید</string>
     <string name="crash">خرابی</string>
     <string name="send">ارسال</string>
@@ -231,14 +231,14 @@
     <string name="crop_cover">برش جلد</string>
     <string name="saved">نگه‌داری شد</string>
     <string name="sponsor_block_intro">SponsorBlock یک سامانه جمع‌سپاری شده برای رد کردن بخش‌های
-    آزاردهنده ویدیوهای یوتیوب است.\nریزگان بیشتر: https://sponsor.ajay.app/\nدر SimpMusic،
+    آزاردهنده ویدیوهای یوتیوب است.\nریزگان بیشتر: https://sponsor.ajay.app/\nدر SimpleMusic،
     SponsorBlock فقط زمانی موجود است که دستگاه آنلاین باشد</string>
     <string name="skip_sponsor_part_of_video">رد کردن بخش حامی ویدیو</string>
     <string name="customactivityoncrash_error_activity_error_occurred_explanation">یک خطای غیرمنتظره
     رخ داده است. از بابت ناراحتی عذرخواهی می‌کنیم.</string>
     <string name="customactivityoncrash_error_activity_restart_app">برنامه را دوباره راه‌اندازی کنید</string>
-    <string name="help_build_lyrics_database">به SimpMusic کمک کنید تا پایگاه داده متن ترانه را بسازد</string>
-    <string name="help_build_lyrics_database_description">متن ترانه‌های ذخیره شده خود را به پایگاه داده متن SimpMusic ارسال کنید</string>
+    <string name="help_build_lyrics_database">به SimpleMusic کمک کنید تا پایگاه داده متن ترانه را بسازد</string>
+    <string name="help_build_lyrics_database_description">متن ترانه‌های ذخیره شده خود را به پایگاه داده متن SimpleMusic ارسال کنید</string>
     <string name="customactivityoncrash_error_activity_close_app">برنامه را ببندید</string>
     <string name="customactivityoncrash_error_activity_error_details">ریزگان خطا</string>
     <string name="customactivityoncrash_error_activity_error_details_title">ریزگان خطا</string>
@@ -275,7 +275,7 @@
     <string name="if_you_want_to_unsync_this_playlist_please_go_to_local_playlist">اگر می‌خواهید این
     فهرست پخش را از همگام‌سازی خارج کنید، لطفاً به فهرست پخش محلی بروید</string>
     <string name="log_in_to_get_YouTube_playlist">برای دریافت فهرست پخش یوتیوب وارد شوید</string>
-    <string name="sync_playlist_warning">SimpMusic به‌طور خودکار یک فهرست پخش یوتیوب موزیک ایجاد خواهد
+    <string name="sync_playlist_warning">SimpleMusic به‌طور خودکار یک فهرست پخش یوتیوب موزیک ایجاد خواهد
     کرد. آیا مطمئن هستید؟</string>
     <string name="syncing">در حال همگام‌سازی</string>
     <string name="unsync_playlist_warning">"آیا این فهرست پخش را از همگام‌سازی خارج کنید؟ این فهرست پخش
@@ -295,7 +295,7 @@
     <string name="password">گذرواژه</string>
     <string name="please_enter_your_email_and_password">لطفاً رایانامه و گذرواژه خود را وارد کنید</string>
     <string name="translation_language_message">کد زبان را وارد کنید (مثلاً: en) (2 حرف). اگر
-    می‌خواهید همان زبان SimpMusic باشد، لطفاً کادر ویرایش را خالی بگذارید.</string>
+    می‌خواهید همان زبان SimpleMusic باشد، لطفاً کادر ویرایش را خالی بگذارید.</string>
     <string name="invalid_language_code">کد زبان نامعتبر است</string>
     <string name="lyrics_provider_youtube">متن ترانه ارائه شده توسط یوتیوب</string>
     <string name="lyrics_provider_betterlyrics">متن آهنگ از BetterLyrics</string>
@@ -314,7 +314,7 @@
     <string name="older_first">ابتدا قدیمی تر</string>
     <string name="newer_first">ابتدا جدیدتر</string>
     <string name="added_date">تاریخ افزوده شدن</string>
-    <string name="credit_app">یک برنامه موسیقی ساده که از هسته یوتیوب موزیک بهره میبرد\n\nSimpMusic یک پروژه متن‌باز برای پخش موسیقی از یوتیوب و یوتیوب موزیک بدون آگهی و ردیابی است. SimpMusic ویژگی‌های زیادی ارائه می‌دهد:\n\n - پخش موسیقی \n - متن ترانه همگام‌سازی شده\n - داده‌های شخصی‌سازی شده\n - و غیره… \n\nSimpMusic همیشه رایگان و بدون آگهی است\n\nساخته شده با ❤️ از Tuan Minh Nguyen Duc (maxrave-dev)</string>
+    <string name="credit_app">یک برنامه موسیقی ساده که از هسته یوتیوب موزیک بهره میبرد\n\nSimpleMusic یک پروژه متن‌باز برای پخش موسیقی از یوتیوب و یوتیوب موزیک بدون آگهی و ردیابی است. SimpleMusic ویژگی‌های زیادی ارائه می‌دهد:\n\n - پخش موسیقی \n - متن ترانه همگام‌سازی شده\n - داده‌های شخصی‌سازی شده\n - و غیره… \n\nSimpleMusic همیشه رایگان و بدون آگهی است\n\nساخته شده با ❤️ از Tuan Minh Nguyen Duc (maxrave-dev)</string>
     <string name="issue_tracker">ردیاب مشکلات</string>
     <string name="featured_playlists">فهرست‌های پخش ویژه</string>
     <string name="featured_inArtist">ویژه در</string>
@@ -398,7 +398,7 @@
     <string name="reverb_help_predelay_meaning">پیش‌تأخیر سکوتِ پیش از شروع ریورب است. فاصلهٔ بیشتر صدای اصلی را شفاف نگه می‌دارد و دیوارها را دورتر می‌برد.</string>
     <string name="reverb_help_damping_meaning">میرایی نقطه‌ای است که دنباله شروع به از دست دادن صداهای زیر می‌کند. همان‌طور که هوا و سطوح نرم صداهای زیر را جذب می‌کنند، هرچه محو شود تیره‌تر می‌شود.</string>
     <string name="reverb_help_mix">ترکیب سهم صدای پردازش‌شده است: لغزنده تعیین می‌کند چه مقدار از صدای اتاق را در برابر سیگنال اصلی بشنوید، در Android و دسکتاپ یکسان.</string>
-    <string name="sync_follow_to_youtube_description">دنبال کردن یک هنرمند در SimpMusic، کانال او را در حساب YouTube شما هم مشترک می‌شود</string>
+    <string name="sync_follow_to_youtube_description">دنبال کردن یک هنرمند در SimpleMusic، کانال او را در حساب YouTube شما هم مشترک می‌شود</string>
     <string name="sync_follow_failed">اشتراک YouTube شما به‌روز نشد</string>
     <string name="subscribed_on_youtube">در YouTube مشترک شدید</string>
     <string name="unsubscribed_on_youtube">اشتراک YouTube لغو شد</string>
@@ -419,7 +419,7 @@
     <string name="enable_spotify_lyrics">به‌کارگیری متن ترانه اسپاتیفای</string>
     <string name="spotify_lyrícs_info">متن‌های بیشتری بدون ترجمه</string>
     <string name="enable_canvas">به‌کارگیری بوم</string>
-    <string name="canvas_info">نمایش بوم اسپاتیفای در SimpMusic</string>
+    <string name="canvas_info">نمایش بوم اسپاتیفای در SimpleMusic</string>
     <string name="enable_animated_artwork">جلد متحرک</string>
     <string name="animated_artwork_info">به جای Canvas، جلد متحرک آلبوم را پخش می‌کند. به حساب نیازی نیست. آلبوم‌هایی که جلد متحرک ندارند جلد ثابت را نگه می‌دارند.</string>
     <string name="spotify_lyrics_provider">متن ترانه ارائه شده توسط اسپاتیفای</string>
@@ -500,7 +500,7 @@
     <string name="loading">درحال بارگذاری</string>
     <string name="updating">در حال بروز رسانی</string>
     <string name="go_to_log_in_page">به صفحه ورود به سیستم بروید</string>
-    <string name="log_in_warning">YouTube Music اکنون از شما می خواهد که برای پخش موسیقی وارد شوید، Piped Instance گاهی اوقات نیز نمی تواند کار کند. برای کسب تجربه بهتر با SimpMusic باید وارد YouTube شوید.</string>
+    <string name="log_in_warning">YouTube Music اکنون از شما می خواهد که برای پخش موسیقی وارد شوید، Piped Instance گاهی اوقات نیز نمی تواند کار کند. برای کسب تجربه بهتر با SimpleMusic باید وارد YouTube شوید.</string>
     <string name="spotify_canvas_cache">کش Spotify Canvas</string>
     <string name="clear_canvas_cache">پاکسازی کش canvas</string>
     <string name="listening_history">تاریخچهٔ شنیدن</string>
@@ -550,12 +550,12 @@
     <string name="other_version">نسخه دیگر</string>
     <string name="later">بعدا</string>
     <string name="give_a_star">ستاره بدید</string>
-    <string name="enjoying_simpmusic">از SimpMusic لذت می‌بری</string>
-    <string name="if_you_enjoy_using_simpmusic_star_simpmusic_on_github_or_leave_a_review_on">اگر از استفاده از SimpMusic لذت می‌برید، به SimpMusic در GitHub ستاره دهید یا نظر خود را درباره آن بنویسید</string>
+    <string name="enjoying_simpmusic">از SimpleMusic لذت می‌بری</string>
+    <string name="if_you_enjoy_using_simpmusic_star_simpmusic_on_github_or_leave_a_review_on">اگر از استفاده از SimpleMusic لذت می‌برید، به SimpleMusic در GitHub ستاره دهید یا نظر خود را درباره آن بنویسید</string>
     <string name="if_you_love_my_work_consider">"اگر از کار من خوشتان می‌آید، لطفاً "</string>
     <string name="buying_me_a_coffee">یک قهوه برایم بخرید.</string>
     <string name="footguns_promo_title">همهٔ دام‌هایی که در آن‌ها افتادم</string>
-    <string name="footguns_promo_message">SimpMusic شب‌های زیادی از من گرفت، به خاطر دام‌هایی در Kotlin و Compose که هیچ مستندی هشدارشان را نداده بود. همه را در kotlin-footguns نوشتم تا شما همان شب‌ها را از دست ندهید. اگر حتی یک شب شما را نجات دهد، یک ستاره برای من خیلی ارزش دارد.</string>
+    <string name="footguns_promo_message">SimpleMusic شب‌های زیادی از من گرفت، به خاطر دام‌هایی در Kotlin و Compose که هیچ مستندی هشدارشان را نداده بود. همه را در kotlin-footguns نوشتم تا شما همان شب‌ها را از دست ندهید. اگر حتی یک شب شما را نجات دهد، یک ستاره برای من خیلی ارزش دارد.</string>
     <string name="fade_audio_effect">افکت محو صدا</string>
     <string name="disabled">غیرفعال</string>
     <string name="fade_audio_effect_duration">مدت زمان محو شدن جلوه صوتی (میلی‌ثانیه) (برای غیرفعال کردن روی ۰ تنظیم کنید)</string>
@@ -628,14 +628,14 @@
     <string name="contributor_name">اسم مشارکت کننده</string>
     <string name="contributor_email">ایمیل مشارکت کننده</string>
     <string name="anonymous">ناشناس</string>
-    <string name="simpmusic_lyrics">متن ترانه‌های SimpMusic</string>
-    <string name="lyrics_provider_simpmusic">متن ترانه‌ها ارائه شده توسط سرویس متن ترانه‌های SimpMusic</string>
+    <string name="simpmusic_lyrics">متن ترانه‌های SimpleMusic</string>
+    <string name="lyrics_provider_simpmusic">متن ترانه‌ها ارائه شده توسط سرویس متن ترانه‌های SimpleMusic</string>
     <string name="backup_in_progress">پشتیبان گیری در حال انجام است</string>
     <string name="restore_in_progress">بازیابی در حال انجام است</string>
     <string name="backup_downloaded">پشتیبان‌گیری از داده‌های دانلودشده</string>
     <string name="backup_downloaded_description">پشتیبان‌گیری از داده‌های همهٔ آهنگ‌های دانلودشده</string>
     <string name="auto_backup">پشتیبان‌گیری خودکار</string>
-    <string name="auto_backup_description">پشتیبان‌گیری خودکار از داده‌های شما در پوشهٔ Downloads/SimpMusic</string>
+    <string name="auto_backup_description">پشتیبان‌گیری خودکار از داده‌های شما در پوشهٔ Downloads/SimpleMusic</string>
     <string name="backup_frequency">دفعات پشتیبان‌گیری</string>
     <string name="daily">روزانه</string>
     <string name="weekly">هفتگی</string>
@@ -694,15 +694,15 @@
     <string name="listenbrainz_token_empty">توکن کاربری خود را بچسبانید</string>
     <string name="listenbrainz_token_invalid">این توکن معتبر نیست</string>
     <string name="listenbrainz_token_check_failed">بررسی توکن انجام نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
-    <string name="lastfm_login_step_1">صفحهٔ Last.fm را باز کنید و به SimpMusic اجازهٔ دسترسی به حساب خود را بدهید.</string>
-    <string name="lastfm_login_step_2">پس از اجازهٔ دسترسی، SimpMusic خودش دوباره باز می‌شود.</string>
+    <string name="lastfm_login_step_1">صفحهٔ Last.fm را باز کنید و به SimpleMusic اجازهٔ دسترسی به حساب خود را بدهید.</string>
+    <string name="lastfm_login_step_2">پس از اجازهٔ دسترسی، SimpleMusic خودش دوباره باز می‌شود.</string>
     <string name="lastfm_open_authorize_page">باز کردن Last.fm</string>
     <string name="lastfm_login_failed">ورود به Last.fm انجام نشد. لطفاً دوباره امتحان کنید.</string>
     <string name="lastfm_paste_callback_title">خودکار برنگشت؟</string>
     <string name="lastfm_paste_callback_hint">پیوندی را که مرورگر به آن هدایت شد بچسبانید</string>
     <string name="lastfm_paste_callback_confirm">ادامه با این پیوند</string>
-    <string name="discord_login_step_1">Discord را باز کنید و اجازه دهید SimpMusic نشان دهد چه گوش می‌دهید.</string>
-    <string name="discord_login_step_2">پس از اجازه دادن، SimpMusic خودش دوباره باز می‌شود.</string>
+    <string name="discord_login_step_1">Discord را باز کنید و اجازه دهید SimpleMusic نشان دهد چه گوش می‌دهید.</string>
+    <string name="discord_login_step_2">پس از اجازه دادن، SimpleMusic خودش دوباره باز می‌شود.</string>
     <string name="discord_open_authorize_page">باز کردن Discord</string>
     <string name="discord_login_failed">ورود به Discord انجام نشد. لطفاً دوباره امتحان کنید.</string>
     <string name="logged_in_as">وارد شده به عنوان %1$s</string>
@@ -785,7 +785,7 @@
     <string name="downvote">رأی منفی</string>
     <string name="vote_submitted">از رأی شما به این متن سپاسگزاریم!</string>
     <string name="vote_error">ارسال ناموفق بود</string>
-    <string name="open_app">باز کردن SimpMusic</string>
+    <string name="open_app">باز کردن SimpleMusic</string>
     <string name="close_miniplayer">بستن مینی‌پلیر</string>
     <string name="open_miniplayer">باز کردن مینی‌پلیر</string>
     <string name="quit_app">خروج از برنامه</string>
@@ -793,7 +793,7 @@
     <string name="local_tracking_description">تاریخچهٔ شنیدن شما را در پایگاه دادهٔ محلی ثبت می‌کند</string>
     <string name="blog_notification_title">اعلان‌های نوشته‌های وبلاگ</string>
     <string name="blog_notification_description">وقتی نوشتهٔ جدیدی در وبلاگ منتشر شد اعلان بگیرید</string>
-    <string name="simpmusic_charts">نمودارهای SimpMusic</string>
+    <string name="simpmusic_charts">نمودارهای SimpleMusic</string>
     <string name="crossfading">در حال کراس‌فید</string>
     <string name="your_320kbps_url">URL 320kbps شما</string>
     <string name="your_320kbps_url_description">برای انتخاب خودکار یک URL فعال از بررسی‌کنندهٔ دسترس‌پذیری، خالی بگذارید.</string>
@@ -819,7 +819,7 @@
     <string name="audio_output_hdmi">HDMI</string>
     <string name="import_data">وارد کردن لیست‌های پخش</string>
     <string name="import_playlists_from_other_apps">وارد کردن لیست‌های پخش از برنامهٔ دیگر</string>
-    <string name="import_data_intro">درون‌ریزی فهرست‌های پخشی را می‌آورد که از Spotify، Apple Music یا یک برنامه کلاینت دیگر YT Music تبدیل شده‌اند، از جمله فهرست‌های پخش و آلبوم‌ها از پیوند Spotify یا Apple Music.\nابزار تبدیل: https://www.simpmusic.org/tools\nدر SimpMusic فقط فایل‌های فهرست پخش با قالب خودمان قابل درون‌ریزی هستند</string>
+    <string name="import_data_intro">درون‌ریزی فهرست‌های پخشی را می‌آورد که از Spotify، Apple Music یا یک برنامه کلاینت دیگر YT Music تبدیل شده‌اند، از جمله فهرست‌های پخش و آلبوم‌ها از پیوند Spotify یا Apple Music.\nابزار تبدیل: https://www.simpmusic.org/tools\nدر SimpleMusic فقط فایل‌های فهرست پخش با قالب خودمان قابل درون‌ریزی هستند</string>
     <string name="import_reading_file">در حال خواندن فایل…</string>
     <string name="import_progress_matching">جستجوی آهنگ‌ها در YouTube Music: %1$d از %2$d</string>
     <string name="import_progress_songs">%1$d از %2$d آهنگ</string>
@@ -827,7 +827,7 @@
     <string name="import_result_not_found">%1$d آهنگ در YouTube Music پیدا نشد و کنار گذاشته شد.</string>
     <string name="import_result_skipped">%1$d مورد رد شد چون آهنگشان در فایل نبود.</string>
     <string name="import_failed">وارد کردن ناموفق بود</string>
-    <string name="import_invalid_file">این فایل، فایل واردکردنی معتبر SimpMusic نیست. ابتدا کتابخانهٔ خود را در simpmusic.org تبدیل کنید.</string>
+    <string name="import_invalid_file">این فایل، فایل واردکردنی معتبر SimpleMusic نیست. ابتدا کتابخانهٔ خود را در simpmusic.org تبدیل کنید.</string>
     <string name="analytics">آمار</string>
     <string name="select_all">انتخاب همه</string>
     <string name="n_selected">%1$d انتخاب شد</string>
@@ -883,14 +883,14 @@
     <string name="lt_room_code_incomplete">کد اتاق را وارد کنید، %1$d حرف و عدد</string>
     <string name="lt_show_qr">نمایش کد QR</string>
     <string name="lt_qr_title">برای پیوستن اسکن کنید</string>
-    <string name="lt_qr_desc">آن را در SimpMusic، یا با برنامهٔ دوربین گوشی‌ای که SimpMusic رویش نصب است اسکن کنید. همه باید روی یک سرور باشند.</string>
+    <string name="lt_qr_desc">آن را در SimpleMusic، یا با برنامهٔ دوربین گوشی‌ای که SimpleMusic رویش نصب است اسکن کنید. همه باید روی یک سرور باشند.</string>
     <string name="lt_scan_qr">اسکن کد QR</string>
     <string name="lt_scan_qr_image">خواندن کد QR از تصویر</string>
     <string name="lt_scan_hint">دوربین را به سمت کد QR اتاق بگیرید</string>
     <string name="lt_scan_not_a_room">این کد QR اتاق گوش دادن با هم نیست</string>
     <string name="lt_scan_unreadable">در این تصویر کد QR گوش دادن با هم پیدا نشد</string>
-    <string name="lt_scan_camera_needed">SimpMusic فقط برای اسکن کد QR اتاق از دوربین استفاده می‌کند.</string>
-    <string name="lt_scan_camera_blocked">دسترسی به دوربین برای SimpMusic خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
+    <string name="lt_scan_camera_needed">SimpleMusic فقط برای اسکن کد QR اتاق از دوربین استفاده می‌کند.</string>
+    <string name="lt_scan_camera_blocked">دسترسی به دوربین برای SimpleMusic خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
     <string name="lt_already_in_room">پیش از پیوستن به اتاق دیگر، این اتاق را ترک کنید</string>
     <string name="share_lyrics">اشتراک‌گذاری متن آهنگ</string>
     <string name="share_lyrics_select_title">انتخاب خطوط</string>
@@ -911,7 +911,7 @@
     <string name="wrapped_share">اشتراک‌گذاری</string>
     <string name="wrapped_save">ذخیره</string>
     <string name="wrapped_opening_title">سال موسیقی شما</string>
-    <string name="wrapped_opening_lead">SimpMusic را باز کردید در</string>
+    <string name="wrapped_opening_lead">SimpleMusic را باز کردید در</string>
     <string name="wrapped_opening_days">%1$s از %2$s روز</string>
     <string name="wrapped_opening_tracks">%1$s آهنگ گذشت.</string>
     <string name="wrapped_minutes_title">این مقدار از سال را صرف شنیدن کردید</string>
@@ -980,10 +980,10 @@
     <string name="month_full_dec">دسامبر</string>
     <string name="login_sync_section">دستگاه‌ها</string>
     <string name="login_sync_desktop_title">ورود از طریق گوشی</string>
-    <string name="login_sync_desktop_description">یک کد QR را با SimpMusic در Android اسکن کنید تا ورودهای شما به اینجا بیاید</string>
+    <string name="login_sync_desktop_description">یک کد QR را با SimpleMusic در Android اسکن کنید تا ورودهای شما به اینجا بیاید</string>
     <string name="login_sync_android_title">ارسال ورودها به دسکتاپ</string>
-    <string name="login_sync_android_description">کد QR را که SimpMusic روی رایانهٔ شما نشان می‌دهد اسکن کنید</string>
-    <string name="login_sync_desktop_instructions">روی گوشی، SimpMusic ← تنظیمات ← %1$s را باز کنید و این کد را اسکن کنید.</string>
+    <string name="login_sync_android_description">کد QR را که SimpleMusic روی رایانهٔ شما نشان می‌دهد اسکن کنید</string>
+    <string name="login_sync_desktop_instructions">روی گوشی، SimpleMusic ← تنظیمات ← %1$s را باز کنید و این کد را اسکن کنید.</string>
     <string name="login_sync_pick_address">نشانی‌ای را انتخاب کنید که گوشی شما به آن دسترسی دارد — در همان شبکه یا از طریق Tailscale.</string>
     <string name="login_sync_phone_connected">گوشی متصل شد. برای ادامه روی گوشی تأیید کنید.</string>
     <string name="login_sync_received">وارد %1$s شدید</string>
@@ -1002,9 +1002,9 @@
     <string name="login_sync_sending">در حال ارسال…</string>
     <string name="login_sync_sent">وارد %1$s شد: %2$s</string>
     <string name="login_sync_nothing_signed_in">هنوز وارد هیچ سرویسی نشده‌اید.</string>
-    <string name="login_sync_camera_needed">SimpMusic فقط برای اسکن کدی که روی رایانه نشان داده می‌شود از دوربین استفاده می‌کند.</string>
+    <string name="login_sync_camera_needed">SimpleMusic فقط برای اسکن کدی که روی رایانه نشان داده می‌شود از دوربین استفاده می‌کند.</string>
     <string name="login_sync_allow_camera">اجازهٔ دوربین</string>
-    <string name="login_sync_camera_blocked">دسترسی به دوربین برای SimpMusic خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
+    <string name="login_sync_camera_blocked">دسترسی به دوربین برای SimpleMusic خاموش است. برای اسکن کد، آن را در تنظیمات روشن کنید.</string>
     <string name="login_sync_open_settings">باز کردن تنظیمات</string>
     <string name="login_sync_no_camera">دوربینی برای اسکن کد در دسترس نیست.</string>
     <string name="login_sync_unreachable">دسترسی به رایانه ممکن نشد. مطمئن شوید گوشی در همان شبکه یا tailnet است و دوباره امتحان کنید.</string>
@@ -1017,23 +1017,23 @@
     <string name="library_sync_peer_not_synced">%1$s · هنوز همگام نشده</string>
     <string name="library_sync_just_now">همین حالا</string>
     <string name="library_sync_minutes_ago">%1$d دقیقه پیش</string>
-    <string name="library_sync_desktop_instructions">روی گوشی، SimpMusic ← تنظیمات ← همگام‌سازی کتابخانه را باز کنید و این کد را اسکن کنید.</string>
+    <string name="library_sync_desktop_instructions">روی گوشی، SimpleMusic ← تنظیمات ← همگام‌سازی کتابخانه را باز کنید و این کد را اسکن کنید.</string>
     <string name="library_sync_windows_public">Windows گوشی‌های شما را مسدود می‌کند. این شبکه روی «عمومی» تنظیم شده، پس Windows اتصال‌های دستگاه‌های دیگر را رد می‌کند. آن را روی «خصوصی» بگذارید.</string>
     <string name="library_sync_open_network_settings">باز کردن تنظیمات شبکه</string>
     <string name="library_sync_port_in_use">برنامهٔ دیگری از درگاه 48517 استفاده می‌کند. آن را ببندید و دوباره امتحان کنید.</string>
     <string name="library_sync_failed">مشکلی پیش آمد: %1$s</string>
     <string name="library_sync_paired_with">با %1$s جفت شد.</string>
-    <string name="library_sync_first_sync_desktop">نخستین همگام‌سازی روی گوشی شما در حال انجام است. تا پایان آن، SimpMusic را روی هر دو دستگاه باز نگه دارید.</string>
+    <string name="library_sync_first_sync_desktop">نخستین همگام‌سازی روی گوشی شما در حال انجام است. تا پایان آن، SimpleMusic را روی هر دو دستگاه باز نگه دارید.</string>
     <string name="library_sync_remove">حذف</string>
     <string name="library_sync_remove_title">%1$s حذف شود؟</string>
     <string name="library_sync_remove_message">%1$s دیگر با این رایانه همگام نمی‌شود. تغییراتی که از آخرین همگام‌سازی روی آن انجام شده فقط روی همان گوشی می‌ماند. روی هیچ دستگاهی چیزی حذف نمی‌شود.</string>
     <string name="library_sync_settings_from">تنظیمات %1$s</string>
     <string name="library_sync_settings_differ_desktop">این‌ها با تنظیمات این رایانه فرق دارند:</string>
     <string name="library_sync_settings_differ_android">این‌ها با تنظیمات این گوشی فرق دارند:</string>
-    <string name="library_sync_apply_question">اعمال شوند؟ SimpMusic دوباره راه‌اندازی می‌شود.</string>
+    <string name="library_sync_apply_question">اعمال شوند؟ SimpleMusic دوباره راه‌اندازی می‌شود.</string>
     <string name="library_sync_not_now">الان نه</string>
     <string name="library_sync_apply_restart">اعمال و راه‌اندازی دوباره</string>
-    <string name="library_sync_desktop_footer">تا زمانی که SimpMusic روی این رایانه باز است، گوشی‌های شما هنگام باز شدن SimpMusic روی آن‌ها و هر ۱۵ دقیقه خودکار همگام می‌شوند. دانلودها و تنظیمات دستگاه روی هر دستگاه می‌مانند.</string>
+    <string name="library_sync_desktop_footer">تا زمانی که SimpleMusic روی این رایانه باز است، گوشی‌های شما هنگام باز شدن SimpleMusic روی آن‌ها و هر ۱۵ دقیقه خودکار همگام می‌شوند. دانلودها و تنظیمات دستگاه روی هر دستگاه می‌مانند.</string>
     <string name="library_sync_pair_another">جفت کردن گوشی دیگر</string>
     <string name="library_sync_pair_phone">جفت کردن گوشی</string>
     <string name="library_sync_logins_title">از ورودهای %1$s استفاده شود؟</string>
@@ -1048,14 +1048,14 @@
     <string name="library_sync_computer">رایانه</string>
     <string name="library_sync_syncs">همگام می‌کند</string>
     <string name="library_sync_syncs_value">پسندها، هنرمندان، آلبوم‌ها، پادکست‌ها، لیست‌های پخش، تاریخچه</string>
-    <string name="library_sync_first_sync_phone">نخستین همگام‌سازی در حال انجام است. SimpMusic را روی هر دو دستگاه باز نگه دارید.</string>
+    <string name="library_sync_first_sync_phone">نخستین همگام‌سازی در حال انجام است. SimpleMusic را روی هر دو دستگاه باز نگه دارید.</string>
     <string name="library_sync_syncing">در حال همگام‌سازی…</string>
-    <string name="library_sync_last_synced">آخرین همگام‌سازی %1$s · با باز شدن SimpMusic و هر ۱۵ دقیقه خودکار همگام می‌شود</string>
+    <string name="library_sync_last_synced">آخرین همگام‌سازی %1$s · با باز شدن SimpleMusic و هر ۱۵ دقیقه خودکار همگام می‌شود</string>
     <string name="library_sync_sync_now">همگام‌سازی اکنون</string>
     <string name="library_sync_unpair">لغو جفت‌سازی</string>
     <string name="library_sync_unpair_title">جفت‌سازی با %1$s لغو شود؟</string>
     <string name="library_sync_unpair_message">این گوشی دیگر با %1$s همگام نمی‌شود. تغییراتی که از آخرین همگام‌سازی اینجا انجام شده فقط روی این گوشی می‌ماند. روی هیچ دستگاهی چیزی حذف نمی‌شود.</string>
-    <string name="library_sync_unreachable">%1$s پیدا نشد. مطمئن شوید SimpMusic روی آن باز است و هر دو دستگاه در یک Wi-Fi یا Tailscale هستند.</string>
+    <string name="library_sync_unreachable">%1$s پیدا نشد. مطمئن شوید SimpleMusic روی آن باز است و هر دو دستگاه در یک Wi-Fi یا Tailscale هستند.</string>
     <string name="library_sync_needs_nearby">مجوز دستگاه‌های نزدیک خاموش است، پس این گوشی نمی‌تواند به رایانهٔ شما برسد.</string>
     <string name="library_sync_allow">اجازه دادن</string>
     <string name="library_sync_revoked">رایانهٔ شما این گوشی را حذف کرد.</string>
@@ -1064,7 +1064,7 @@
     <string name="library_sync_logins_waiting">در انتظار پذیرش %1$s. روی رایانه تأیید کنید.</string>
     <string name="library_sync_logins_declined">%1$s ورودها را نپذیرفت.</string>
     <string name="modified_build_title">برنامهٔ غیررسمی</string>
-    <string name="modified_build_message">شما از نسخهٔ غیررسمی SimpMusic استفاده می‌کنید که شخص دیگری آن را تغییر داده یا دوباره بسته‌بندی کرده است. قابل استفاده نیست. نسخهٔ رسمی را از simpmusic.org دانلود کنید.</string>
+    <string name="modified_build_message">شما از نسخهٔ غیررسمی SimpleMusic استفاده می‌کنید که شخص دیگری آن را تغییر داده یا دوباره بسته‌بندی کرده است. قابل استفاده نیست. نسخهٔ رسمی را از simpmusic.org دانلود کنید.</string>
     <string name="taste_title">سلیقهٔ موسیقی شما چیست؟</string>
     <string name="taste_invite">بگذارید هوش مصنوعی ۱۲ ماه گذشتهٔ شنیدن شما را بخواند و به شما بگوید.</string>
     <string name="taste_loading_title">در حال خواندن سلیقهٔ موسیقی شما…</string>
@@ -1080,7 +1080,7 @@
     <string name="taste_regenerate">ساخت دوباره</string>
     <string name="taste_share_title">سلیقهٔ موسیقی خود را به اشتراک بگذارید</string>
     <string name="taste_card_title">سلیقهٔ موسیقی من</string>
-    <string name="taste_card_subtitle">۱۲ ماه در SimpMusic</string>
+    <string name="taste_card_subtitle">۱۲ ماه در SimpleMusic</string>
     <string name="receipt_open">رسید شنیدن</string>
     <string name="receipt_share_title">رسید خود را به اشتراک بگذارید</string>
     <string name="receipt_order">سفارش #%1$s برای %2$s</string>
@@ -1178,7 +1178,7 @@
     <string name="recognize_listening">در حال شنیدن…</string>
     <string name="recognize_listening_hint">گوشی را نزدیک موسیقی نگه دارید</string>
     <string name="recognize_identifying">در حال شناسایی…</string>
-    <string name="recognize_find">یافتن در SimpMusic</string>
+    <string name="recognize_find">یافتن در SimpleMusic</string>
     <string name="recognize_listen_again">شنیدن دوباره</string>
     <string name="recognize_no_match">موردی پیدا نشد</string>
     <string name="recognize_no_match_hint">نزدیک‌تر به موسیقی دوباره امتحان کنید</string>
@@ -1186,14 +1186,14 @@
     <string name="recognize_failed_hint">اتصال خود را بررسی کنید و دوباره امتحان کنید</string>
     <string name="recognize_try_again">امتحان دوباره</string>
     <string name="recognize_mic_needed">دسترسی به میکروفون لازم است</string>
-    <string name="recognize_mic_hint">SimpMusic چند ثانیه گوش می‌دهد تا آهنگی را که نزدیک شما پخش می‌شود پیدا کند</string>
+    <string name="recognize_mic_hint">SimpleMusic چند ثانیه گوش می‌دهد تا آهنگی را که نزدیک شما پخش می‌شود پیدا کند</string>
     <string name="recognize_allow_mic">اجازهٔ میکروفون</string>
     <string name="browser_login_youtube">YouTube</string>
     <string name="browser_login_description">یک نمایهٔ مرورگر انتخاب کنید تا ورود %1$s آن وارد شود. فقط کوکی‌های %1$s وارد می‌شوند؛ مرورگر شما تغییری نمی‌کند.</string>
     <string name="browser_login_found">کوکی‌های ورود %1$s پیدا شد</string>
     <string name="browser_login_missing">کوکی ورود %1$s پیدا نشد. در این نمایهٔ مرورگر وارد شوید، سپس تازه‌سازی کنید.</string>
     <string name="browser_login_permission">برای خواندن این نمایه به مجوز نیاز است. اجازهٔ دسترسی دهید و دوباره امتحان کنید.</string>
-    <string name="browser_login_full_disk_access">در «حریم خصوصی و امنیت» ← «دسترسی کامل به دیسک» به SimpMusic اجازه دهید. اگر برنامه در فهرست نیست با + اضافه‌اش کنید و سپس به اینجا برگردید.</string>
+    <string name="browser_login_full_disk_access">در «حریم خصوصی و امنیت» ← «دسترسی کامل به دیسک» به SimpleMusic اجازه دهید. اگر برنامه در فهرست نیست با + اضافه‌اش کنید و سپس به اینجا برگردید.</string>
     <string name="browser_login_open_settings">باز کردن تنظیمات سیستم</string>
     <string name="browser_login_unreadable">این نمایه خوانده نشد. دوباره امتحان کنید، یا مرورگر را ببندید و تازه‌سازی کنید.</string>
     <string name="browser_login_unsupported">این نمایه از رمزگذاری کوکی پشتیبانی‌نشده استفاده می‌کند. به صورت دستی وارد شوید یا ورودها را از گوشی بفرستید.</string>

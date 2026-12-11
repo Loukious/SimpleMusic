@@ -8,7 +8,7 @@ import kotlin.experimental.ExperimentalObjCName
 import kotlin.native.ObjCName
 
 /**
- * Google Cast, implemented in Swift (iosApp/SimpMusic/CastBridge.swift) on the GoogleCast SDK, which
+ * Google Cast, implemented in Swift (iosApp/SimpleMusic/CastBridge.swift) on the GoogleCast SDK, which
  * Kotlin cannot link against directly. Swift implements this and reports back through [CastEvents].
  * Exported through :iosFramework, a module this is not part of: without an exact name Swift would see it
  * with that module's prefix.

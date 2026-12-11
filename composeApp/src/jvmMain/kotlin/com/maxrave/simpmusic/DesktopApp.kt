@@ -175,7 +175,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
     // Note: macOS does NOT pass URI as args — it uses Apple Events via setOpenURIHandler
     //
     // Matched by shape rather than against a fixed list of schemes. The list used to be
-    // simpmusic:// + http:// + https://, which silently dropped the Last.fm callback
+    // simplemusic:// + http:// + https://, which silently dropped the Last.fm callback
     // (wordbyword://lastfm-auth?token=…): the OS launched us with the token, this filter
     // discarded it, and the app merely came to the foreground while the login sat there
     // waiting forever. Any scheme we register with the OS must survive this line.
@@ -186,7 +186,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
             .firstOrNull { DEEP_LINK_ARG.matches(it) }
     // Single-instance guard — MUST run before startKoin. The DataStore Koin
     // singleton is `createdAtStart`, so a second Windows instance would touch
-    // ~/.simpmusic/settings.preferences_pb and crash with an "Unable to rename
+    // ~/.simplemusic/settings.preferences_pb and crash with an "Unable to rename
     // ...tmp" IOException (#2044) before it ever reached the old in-Compose check.
     // Bail out here, before Koin/DataStore initialize.
     //
@@ -223,7 +223,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 versionName = BuildKonfig.versionName,
                 platform = "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
                 // Set by desktopApp's JavaExec tasks (run, hotRunJvm); a packaged install never has it.
-                isDevBuild = System.getProperty("simpmusic.dev") == "true",
+                isDevBuild = System.getProperty("simplemusic.dev") == "true",
             ),
         )
         loadKoinModules(viewModelModule)
@@ -246,7 +246,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
             options.dsn = BuildKonfig.sentryDsn
             options.release = "simpmusic-desktop@${VersionManager.getVersionName()}"
             // Runs started by desktopApp's JavaExec tasks (run, hotRunJvm) carry -Dsimpmusic.dev=true, as AppIdentity reads above.
-            options.environment = if (System.getProperty("simpmusic.dev") == "true") "development" else "production"
+            options.environment = if (System.getProperty("simplemusic.dev") == "true") "development" else "production"
             options.setDiagnosticLevel(SentryLevel.ERROR)
             options.distinctId = installationId
             options.isSendDefaultPii = true
@@ -302,7 +302,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
         }
     }
 
-    // Register simpmusic:// protocol handler on Windows (HKCU, no admin needed)
+    // Register simplemusic:// protocol handler on Windows (HKCU, no admin needed)
     WindowsProtocolRegistrar.register()
 
     val desktopNotificationManager = getKoin().get<DesktopNotificationManager>()
@@ -328,8 +328,6 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 size = DpSize(1500.dp, 860.dp),
             )
         var isVisible by remember { mutableStateOf(true) }
-        val showNotificationPermissionDialog by
-            desktopNotificationManager.shouldShowPermissionDialog.collectAsState()
         // The single-instance guard now runs before startKoin (top of
         // runDesktopApp). Here we only react to a restore request raised when a
         // second instance launches: bring the window back to the foreground and
@@ -546,11 +544,6 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                     imageLoader
                 }
                 App(
-                    showDesktopNotificationPermissionDialog = showNotificationPermissionDialog,
-                    onDismissDesktopNotificationPermissionDialog =
-                        desktopNotificationManager::dismissPermissionDialog,
-                    onOpenDesktopNotificationSettings =
-                        desktopNotificationManager::openNotificationSettings,
                     // macOS only; full screen hides the title bar, so the panels get their gap back.
                     desktopPanelTop = if (isMacOS && !DesktopFullscreen.isFullscreen) 0.dp else 8.dp,
                 )
@@ -588,7 +581,7 @@ private object DesktopRestoreSignal {
 
 /**
  * The OS's own machine id, hashed so the raw value never leaves the machine: stable across launches
- * and reinstalls without storing anything. When the OS will not say, a random id kept in ~/.simpmusic
+ * and reinstalls without storing anything. When the OS will not say, a random id kept in ~/.simplemusic
  * (see [storedInstallationId]). Blocking (runs a process on Windows and macOS).
  */
 private fun machineId(): String? {
@@ -620,7 +613,7 @@ private fun machineId(): String? {
     return MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
-/** A random id written once to ~/.simpmusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
+/** A random id written once to ~/.simplemusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
 private fun storedInstallationId(): String? =
     runCatching {
         val file = File(getHomeFolderPath(listOf(".simpmusic")), "installation_id")

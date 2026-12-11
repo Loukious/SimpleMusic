@@ -164,7 +164,7 @@ actual suspend fun backupNative(commonRepository: CommonRepository, uri: Uri, ba
     }
 }
 
-/** The archive alone, with no sheet: what the automatic backup writes into SimpMusic › backup. */
+/** The archive alone, with no sheet: what the automatic backup writes into SimpleMusic › backup. */
 internal suspend fun writeBackupZip(commonRepository: CommonRepository, uri: Uri, backupDownloaded: Boolean) {
     commonRepository.databaseDaoCheckpoint()
     val entries = mutableListOf(DB_NAME to requireNotNull(commonRepository.getDatabasePath()).toPath(), settingsName to (appDataDirectory().toPath() / settingsName))
