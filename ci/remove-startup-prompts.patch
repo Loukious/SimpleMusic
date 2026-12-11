@@ -1,0 +1,1174 @@
+diff --git a/androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt b/androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
+index 9f8d159..d9b7f2a 100644
+--- a/androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
++++ b/androidApp/src/main/java/com/maxrave/simpmusic/MainActivity.kt
+@@ -3 +2,0 @@
+-import android.Manifest
+@@ -8 +6,0 @@
+-import android.os.Build
+@@ -52 +49,0 @@
+-import pub.devrel.easypermissions.EasyPermissions
+@@ -60,9 +57,7 @@ private var lastLibrarySyncAt = 0L
+ // first activity as an app open; later ones (reopened, rotated, theme/language) are counted in
+ // onCreate, as the old per-activity rebuild did. Main thread only.
+-private var activityCount = 0
+
+ @Suppress("DEPRECATION")
+ class MainActivity : AppCompatActivity() {
+-    private val isFirstActivity = ++activityCount == 1
+     val viewModel: SharedViewModel by inject()
+     val mediaPlayerHandler by inject<MediaPlayerHandler>()
+@@ -137,5 +132,4 @@ class MainActivity : AppCompatActivity() {
+         // SharedViewModel per activity while the old one's collectors kept running, so every track
+         // fetched lyrics, canvas and the AI translation once per leftover instance.
+-        if (!isFirstActivity) viewModel.countAppOpen()
+         VersionManager.initialize()
+         checkForUpdate()
+@@ -253,25 +247,4 @@ class MainActivity : AppCompatActivity() {
+         }
+
+-        if (!EasyPermissions.hasPermissions(this, Manifest.permission.POST_NOTIFICATIONS)) {
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+-                val doNotAsk = getString("notification_permission_do_not_ask")
+-                if (doNotAsk != "true") {
+-                    val wasAsked = getString("notification_permission_asked")
+-                    if (wasAsked != "true") {
+-                        // First time: request system permission
+-                        EasyPermissions.requestPermissions(
+-                            this,
+-                            runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.NOTIFICATION_REQUEST) },
+-                            1,
+-                            Manifest.permission.POST_NOTIFICATIONS,
+-                        )
+-                        putString("notification_permission_asked", "true")
+-                    } else {
+-                        // Already asked before: show custom dialog with "Don't show again"
+-                        viewModel.showNotificationPermissionDialog()
+-                    }
+-                }
+-            }
+-        }
+         viewModel.getLocation()
+
+@@ -347,3 +320,3 @@ class MainActivity : AppCompatActivity() {
+         viewModel.activityRecreate()
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.android.kt b/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.android.kt
+new file mode 100644
+index 0000000..07a4edb
+--- /dev/null
++++ b/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.android.kt
+@@ -0,0 +1,20 @@
++package com.maxrave.simpmusic.expect.ui
++
++import android.content.Intent
++import android.provider.Settings
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
++import androidx.compose.ui.platform.LocalContext
++
++@Composable
++actual fun rememberNotificationSettingsAction(): (() -> Unit)? {
++    val context = LocalContext.current
++    return remember(context) {
++        {
++            context.startActivity(
++                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
++                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
++            )
++        }
++    }
++}
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
+index c3000b1..e75eea2 100644
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
+@@ -11 +10,0 @@
+-import androidx.compose.foundation.clickable
+@@ -28 +26,0 @@
+-import androidx.compose.material3.Checkbox
+@@ -48 +45,0 @@
+-import androidx.compose.ui.input.pointer.PointerEventPass
+@@ -49 +45,0 @@
+-import androidx.compose.ui.input.pointer.PointerEventType
+@@ -50 +45,0 @@
+-import androidx.compose.ui.input.pointer.pointerInput
+@@ -84 +78,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
+@@ -85 +78,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
+@@ -86 +78,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalUserStarted
+@@ -142 +133,0 @@
+-import simpmusic.composeapp.generated.resources.do_not_show_again
+@@ -146 +136,0 @@
+-import simpmusic.composeapp.generated.resources.settings
+@@ -148 +137,0 @@
+-import simpmusic.composeapp.generated.resources.this_app_needs_to_access_your_notification
+@@ -158,7 +147,4 @@ import kotlin.time.ExperimentalTime
+ fun App(
+     viewModel: SharedViewModel = koinInject(),
+-    showDesktopNotificationPermissionDialog: Boolean = false,
+-    onDismissDesktopNotificationPermissionDialog: (doNotShowAgain: Boolean) -> Unit = {},
+-    onOpenDesktopNotificationSettings: (doNotShowAgain: Boolean) -> Unit = {},
+     // The gap above the Desktop panels. macOS passes 0 while its system title bar shows: the bar
+     // already leaves room above the panels, and 8dp more under it put twice the space below the
+@@ -174,5 +160,4 @@ fun App(
+     val updateData by viewModel.updateResponse.collectAsStateWithLifecycle()
+     val intent by viewModel.intent.collectAsStateWithLifecycle()
+-    val showNotificationPermissionDialog by viewModel.showNotificationPermissionDialog.collectAsStateWithLifecycle()
+
+     val isLiquidGlassEnabled by viewModel.getEnableLiquidGlass().collectAsStateWithLifecycle(DataStoreManager.FALSE)
+@@ -226,19 +211,4 @@ fun App(
+     }
+
+-    // Every dialog this file raises on its own. Home's launch banner waits until none is up; see
+-    // LocalAppDialogOpen. (The banner waits for a running update check by itself.)
+-    val appDialogOpen =
+-        shouldShowUpdateDialog || showNotificationPermissionDialog ||
+-            showDesktopNotificationPermissionDialog || sleepTimerState.isDone
+-
+-    // Set by the first press or wheel scroll anywhere in the app this launch, or by opening Now
+-    // Playing. A launch banner that has not had its turn yet then waits for a later launch.
+-    var userStarted by remember {
+-        mutableStateOf(false)
+-    }
+-    LaunchedEffect(isShowNowPlaylistScreen) {
+-        if (isShowNowPlaylistScreen) userStarted = true
+-    }
+-
+     val hazeState =
+         rememberHazeState()
+@@ -580,17 +550,4 @@ fun App(
+         val backdrop = rememberBackdrop(if (isDesktopShell) desktopPanel else MaterialTheme.colorScheme.background)
+         Scaffold(
+-            // Watches for userStarted without consuming anything. Dialogs and sheets are windows or
+-            // layers of their own, so a press inside one (closing the update dialog, say) does not count.
+-            modifier =
+-                Modifier.pointerInput(Unit) {
+-                    awaitPointerEventScope {
+-                        while (!userStarted) {
+-                            val type = awaitPointerEvent(PointerEventPass.Initial).type
+-                            if (type == PointerEventType.Press || type == PointerEventType.Scroll) {
+-                                userStarted = true
+-                            }
+-                        }
+-                    }
+-                },
+             containerColor =
+                 if (isDesktopShell) desktopWindow else MaterialTheme.colorScheme.background,
+@@ -803,7 +760,4 @@ fun App(
+                                     ) {
+                                         CompositionLocalProvider(
+-                                            LocalAppDialogOpen provides appDialogOpen,
+-                                            LocalNowPlayingOpen provides isShowNowPlaylistScreen,
+-                                            LocalUserStarted provides userStarted,
+                                             // Glass action sheets opened from these screens refract it.
+                                             LocalAppBackdrop provides backdrop,
+@@ -1089,87 +1043,4 @@ fun App(
+                     )
+                 }
+-
+-                if (showNotificationPermissionDialog || showDesktopNotificationPermissionDialog) {
+-                    var doNotShowAgain by remember { mutableStateOf(false) }
+-                    val dismissPermissionDialog = {
+-                        if (showDesktopNotificationPermissionDialog) {
+-                            onDismissDesktopNotificationPermissionDialog(doNotShowAgain)
+-                        } else {
+-                            viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
+-                        }
+-                    }
+-                    AlertDialog(
+-                        onDismissRequest = {
+-                            dismissPermissionDialog()
+-                        },
+-                        confirmButton = {
+-                            TextButton(
+-                                onClick = {
+-                                    if (showDesktopNotificationPermissionDialog) {
+-                                        onOpenDesktopNotificationSettings(doNotShowAgain)
+-                                    } else {
+-                                        viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
+-                                    }
+-                                },
+-                            ) {
+-                                Text(
+-                                    stringResource(
+-                                        if (showDesktopNotificationPermissionDialog) {
+-                                            Res.string.settings
+-                                        } else {
+-                                            Res.string.yes
+-                                        },
+-                                    ),
+-                                    style = typo().bodySmall,
+-                                )
+-                            }
+-                        },
+-                        dismissButton =
+-                            if (showDesktopNotificationPermissionDialog) {
+-                                {
+-                                    TextButton(onClick = dismissPermissionDialog) {
+-                                        Text(
+-                                            stringResource(Res.string.cancel),
+-                                            style = typo().bodySmall,
+-                                        )
+-                                    }
+-                                }
+-                            } else {
+-                                null
+-                            },
+-                        title = {
+-                            Text(
+-                                stringResource(Res.string.notification),
+-                                style = typo().labelSmall,
+-                            )
+-                        },
+-                        text = {
+-                            Column {
+-                                Text(
+-                                    stringResource(Res.string.this_app_needs_to_access_your_notification),
+-                                    style = typo().bodySmall,
+-                                )
+-                                Spacer(modifier = Modifier.height(8.dp))
+-                                Row(
+-                                    verticalAlignment = Alignment.CenterVertically,
+-                                    modifier =
+-                                        Modifier
+-                                            .clickable { doNotShowAgain = !doNotShowAgain }
+-                                            .fillMaxWidth(),
+-                                ) {
+-                                    Checkbox(
+-                                        checked = doNotShowAgain,
+-                                        onCheckedChange = { doNotShowAgain = it },
+-                                    )
+-                                    Spacer(modifier = Modifier.width(5.dp))
+-                                    Text(
+-                                        stringResource(Res.string.do_not_show_again),
+-                                        style = typo().bodySmall,
+-                                    )
+-                                }
+-                            }
+-                        },
+-                    )
+-                }
+             },
+         )
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.kt
+new file mode 100644
+index 0000000..edbf9cb
+--- /dev/null
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.kt
+@@ -0,0 +1,6 @@
++package com.maxrave.simpmusic.expect.ui
++
++import androidx.compose.runtime.Composable
++
++@Composable
++expect fun rememberNotificationSettingsAction(): (() -> Unit)?
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+index 2002475..2ea8b21 100644
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt
+@@ -50 +49,0 @@
+-import androidx.compose.material3.AlertDialog
+@@ -52 +50,0 @@
+-import androidx.compose.material3.Checkbox
+@@ -60 +57,0 @@
+-import androidx.compose.material3.TextButton
+@@ -72 +68,0 @@
+-import androidx.compose.runtime.rememberUpdatedState
+@@ -91 +86,0 @@
+-import androidx.compose.ui.text.intl.Locale
+@@ -94 +88,0 @@
+-import androidx.lifecycle.Lifecycle
+@@ -95 +88,0 @@
+-import androidx.lifecycle.compose.LocalLifecycleOwner
+@@ -97 +89,0 @@
+-import androidx.lifecycle.compose.currentStateAsState
+@@ -104 +95,0 @@
+-import com.eygraber.uri.Uri
+@@ -110 +100,0 @@
+-import com.maxrave.domain.utils.Telemetry
+@@ -113 +102,0 @@
+-import com.maxrave.domain.data.model.intent.GenericIntent
+@@ -116 +104,0 @@
+-import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+@@ -123 +110,0 @@
+-import com.maxrave.simpmusic.expect.openUrl
+@@ -137 +123,0 @@
+-import com.maxrave.simpmusic.ui.component.BlogPromoDialog
+@@ -144 +129,0 @@
+-import com.maxrave.simpmusic.ui.component.FootgunsStarDialog
+@@ -150 +134,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
+@@ -151 +134,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
+@@ -152 +134,0 @@
+-import com.maxrave.simpmusic.ui.component.LocalUserStarted
+@@ -156 +137,0 @@
+-import com.maxrave.simpmusic.ui.component.PromoBanner
+@@ -157 +137,0 @@
+-import com.maxrave.simpmusic.ui.component.PromoBannerData
+@@ -159 +138,0 @@
+-import com.maxrave.simpmusic.ui.component.ReviewDialog
+@@ -161 +139,0 @@
+-import com.maxrave.simpmusic.ui.component.ShareSavedLyricsDialog
+@@ -181 +158,0 @@
+-import com.maxrave.simpmusic.utils.VersionManager
+@@ -182 +158,0 @@
+-import com.maxrave.simpmusic.utils.eligiblePromos
+@@ -183 +158,0 @@
+-import com.maxrave.simpmusic.utils.osRequirementOf
+@@ -184 +158,0 @@
+-import com.maxrave.simpmusic.viewModel.FOOTGUNS_STAR_KEY
+@@ -205 +178,0 @@
+-import kotlinx.coroutines.delay
+@@ -214 +186,0 @@
+-import simpmusic.composeapp.generated.resources.cancel
+@@ -217 +188,0 @@
+-import simpmusic.composeapp.generated.resources.do_not_show_again
+@@ -221 +191,0 @@
+-import simpmusic.composeapp.generated.resources.go_to_log_in_page
+@@ -230 +199,0 @@
+-import simpmusic.composeapp.generated.resources.log_in_warning
+@@ -239,16 +208,7 @@ import simpmusic.composeapp.generated.resources.sad
+ import simpmusic.composeapp.generated.resources.sleep
+ import simpmusic.composeapp.generated.resources.top_artists
+-import simpmusic.composeapp.generated.resources.warning
+ import simpmusic.composeapp.generated.resources.what_is_best_choice_today
+ import simpmusic.composeapp.generated.resources.workout
+
+-// DataStore key for blog-promo one-shot dialog. Bump the suffix (v2, v3, …) to re-promote.
+-private const val BLOG_PROMO_KEY = "blog_promo_v1_seen"
+-
+-// Launch banner timing: how long Home's own launch dialogs get to settle, and how long the screen must
+-// stay free of other dialogs before the banner draws.
+-private const val PROMO_SETTLE_MS = 1_000L
+-private const val PROMO_CLEAR_MS = 400L
+-
+ // The height the first item lost with the old app bar (64dp + the 50dp chip row, now one 56dp row) and
+ // the Welcome back row (81dp), which Home's top glow still has to cover.
+@@ -314,21 +274,4 @@ fun HomeScreen(
+     val continuation by viewModel.continuation.collectAsStateWithLifecycle()
+
+-    val shouldShowLogInAlert by viewModel.showLogInAlert.collectAsStateWithLifecycle()
+-
+-    val openAppTime by sharedViewModel.openAppTime.collectAsStateWithLifecycle()
+-    val shareLyricsPermissions by sharedViewModel.shareSavedLyrics.collectAsStateWithLifecycle()
+-
+-    // Launch banner inputs. App.kt's own dialogs, its Now Playing sheet and whether the user has
+-    // started using the app come down from App.kt; Home's dialogs are read where the banner is drawn.
+-    val appDialogOpen = LocalAppDialogOpen.current
+-    val nowPlayingOpen = LocalNowPlayingOpen.current
+-    val userStarted by rememberUpdatedState(LocalUserStarted.current)
+-    // Home's own lifecycle: RESUMED only while it is the screen in front (not mid-transition to another
+-    // tab, not behind a system prompt). On Desktop STARTED means its window is showing.
+-    val homeLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+-    // The language part of the BCP 47 tag: Android's Locale.language still reports the legacy "in"
+-    // for Indonesian and "iw" for Hebrew, while the config is keyed "id" and "he".
+-    val language = Locale.current.toLanguageTag().substringBefore('-')
+-
+     val backgroundColor = MaterialTheme.colorScheme.background
+     val isLightTheme = backgroundColor.luminance() > 0.5f
+@@ -376,28 +319,4 @@ fun HomeScreen(
+     }
+
+-    var showReviewDialog by rememberSaveable {
+-        mutableStateOf(false)
+-    }
+-    var showRequestShareLyricsPermissions by rememberSaveable {
+-        mutableStateOf(false)
+-    }
+-    var showBlogPromoDialog by rememberSaveable {
+-        mutableStateOf(false)
+-    }
+-    var showFootgunsDialog by rememberSaveable {
+-        mutableStateOf(false)
+-    }
+-    // Decided once per launch (saveable, so a rotation does not count as a new launch).
+-    var promoLaunchDecided by rememberSaveable {
+-        mutableStateOf(false)
+-    }
+-    var promoBanner by remember {
+-        mutableStateOf<PromoBannerData?>(null)
+-    }
+-    // The banner that has gone a moment with nothing keeping it off screen; see where it is drawn.
+-    var promoClearFor by remember {
+-        mutableStateOf<PromoBannerData?>(null)
+-    }
+-
+     var topAppBarHeightPx by rememberSaveable {
+         mutableIntStateOf(0)
+@@ -454,29 +373,4 @@ fun HomeScreen(
+         }
+     }
+-    LaunchedEffect(openAppTime, shareLyricsPermissions) {
+-        Logger.w("HomeScreen", "openAppTime: $openAppTime, shareLyricsPermissions: $shareLyricsPermissions")
+-        if (openAppTime >= 10 && openAppTime % 10 == 0 && openAppTime <= 50) {
+-            showReviewDialog = true
+-        } else if ((openAppTime == 1 || openAppTime % 15 == 0) && openAppTime <= 60 && !shareLyricsPermissions) {
+-            showRequestShareLyricsPermissions = true
+-        } else if (openAppTime == 5) {
+-            // Blog promo: one-shot after 5 app opens, bump key suffix to re-promote later
+-            if (sharedViewModel.getString(BLOG_PROMO_KEY) != "true") {
+-                showBlogPromoDialog = true
+-            }
+-        } else if (openAppTime % 10 == 6 &&
+-            openAppTime <= 46 &&
+-            sharedViewModel.getString(FOOTGUNS_STAR_KEY) != "true"
+-        ) {
+-            // kotlin-footguns star prompt: 6, 16, 26, 36, 46 - one open after each review milestone,
+-            // and clear of the share-lyrics (15, 45) and blog-promo (5) milestones
+-            showFootgunsDialog = true
+-        } else {
+-            showReviewDialog = false
+-            showFootgunsDialog = false
+-            showRequestShareLyricsPermissions = false
+-        }
+-    }
+-
+     val shouldStartPaginate =
+         remember {
+@@ -511,238 +405,4 @@ fun HomeScreen(
+ //    }
+
+-    if (showReviewDialog) {
+-        ReviewDialog(
+-            onDismissRequest = {
+-                sharedViewModel.onDoneReview(
+-                    isDismissOnly = true,
+-                )
+-                showReviewDialog = false
+-            },
+-            onDoneReview = {
+-                sharedViewModel.onDoneReview(
+-                    isDismissOnly = false,
+-                )
+-                showReviewDialog = false
+-            },
+-        )
+-    }
+-
+-    if (showFootgunsDialog) {
+-        FootgunsStarDialog(
+-            onDismissRequest = {
+-                // "Later" advances OPEN_APP_TIME, the same way the review and share-lyrics dialogs do.
+-                // Home's launch effect runs again every time Home re-enters composition, reading the
+-                // stored count; leaving it untouched kept the milestone condition true, so the prompt
+-                // came back on every return to Home until the app was restarted.
+-                showFootgunsDialog = false
+-                sharedViewModel.onDoneReview(isDismissOnly = true)
+-            },
+-            onDoneStar = {
+-                sharedViewModel.putString(FOOTGUNS_STAR_KEY, "true")
+-                showFootgunsDialog = false
+-            },
+-        )
+-    }
+-
+-    if (showBlogPromoDialog) {
+-        BlogPromoDialog(
+-            onDismissRequest = {
+-                sharedViewModel.putString(BLOG_PROMO_KEY, "true")
+-                showBlogPromoDialog = false
+-            },
+-            onVisitBlog = {
+-                sharedViewModel.putString(BLOG_PROMO_KEY, "true")
+-                showBlogPromoDialog = false
+-            },
+-        )
+-    }
+-
+-    if (showRequestShareLyricsPermissions) {
+-        ShareSavedLyricsDialog(
+-            onDismissRequest = {
+-                showRequestShareLyricsPermissions = false
+-                sharedViewModel.onDoneReview(
+-                    isDismissOnly = true,
+-                )
+-            },
+-            onConfirm = { contributor ->
+-                sharedViewModel.onDoneRequestingShareLyrics(
+-                    contributor,
+-                )
+-            },
+-        )
+-    }
+-
+-    val otherDialogOpen =
+-        appDialogOpen || showReviewDialog || showRequestShareLyricsPermissions || showBlogPromoDialog ||
+-            showFootgunsDialog || shouldShowLogInAlert
+-    // The launch banner, decided once per launch. It waits for Home to settle on its own dialogs (the
+-    // open count and the lyrics-sharing flag load just after the first frame) and for the update check
+-    // started at launch, however long that takes, so an update dialog comes first. Then it takes the
+-    // first banner this version has not shown yet.
+-    LaunchedEffect(Unit) {
+-        if (promoLaunchDecided) return@LaunchedEffect
+-        // Marked at the start, not the end: leaving Home cancels this for good (by then the user is
+-        // busy elsewhere), and a value written while Home is being left would not be saved.
+-        promoLaunchDecided = true
+-        snapshotFlow { openAppTime }.first { it > 0 }
+-        delay(PROMO_SETTLE_MS)
+-        sharedViewModel.isCheckingUpdate.first { !it }
+-        if (userStarted) {
+-            Logger.i("Promo", "Skipped: the user started before the banner's turn")
+-            return@LaunchedEffect
+-        }
+-        val localTracking = sharedViewModel.getLocalTrackingEnabled().first() == TRUE
+-        val youTubeLoggedIn = sharedViewModel.getYouTubeLoggedIn().first() == TRUE
+-        val shown = sharedViewModel.shownPromos()
+-        val promos = sharedViewModel.cachedPromos().first()
+-        val os = osRequirementOf(getPlatform().osName())
+-        val eligible = eligiblePromos(promos, VersionManager.getVersionName(), language, localTracking, youTubeLoggedIn, os)
+-        val banner =
+-            eligible
+-                .firstOrNull { (promo, _) -> promo.id.orEmpty() !in shown }
+-                ?.let { (promo, url) -> PromoBannerData(id = promo.id.orEmpty(), imageUrl = url, link = promo.link.orEmpty()) }
+-        when {
+-            banner == null ->
+-                Logger.i(
+-                    "Promo",
+-                    "Nothing to show: ${eligible.size} of ${promos.size} banners usable here " +
+-                        "(local tracking ${if (localTracking) "on" else "off"}, " +
+-                        "YouTube ${if (youTubeLoggedIn) "signed in" else "signed out"}), " +
+-                        "already shown in ${VersionManager.getVersionName()}: $shown",
+-                )
+-
+-            userStarted -> Logger.i("Promo", "Skipped ${banner.id}: the user started before its turn")
+-
+-            else -> {
+-                Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
+-                promoBanner = banner
+-            }
+-        }
+-    }
+-    // Everything that keeps the banner off screen: any other dialog (it waits its turn behind them),
+-    // Now Playing, and Home not being in front. On Desktop that only asks for a showing window: one
+-    // opened from a terminal or an IDE may start without focus, and the click that focuses it would
+-    // count as the user starting, so the banner would never get its turn.
+-    val homeInFront =
+-        homeLifecycle.isAtLeast(
+-            if (getPlatform() == Platform.Desktop) Lifecycle.State.STARTED else Lifecycle.State.RESUMED,
+-        )
+-    val promoBlocked = otherDialogOpen || nowPlayingOpen || !homeInFront
+-    // It draws only once the banner has gone a moment unblocked since it was decided. The wait belongs
+-    // to that banner, so nothing left over from before it arrived can let it through early: it never
+-    // flashes in the gap between two dialogs, and the update dialog, raised a frame after its check
+-    // ends, still gets there first.
+-    LaunchedEffect(promoBlocked, promoBanner) {
+-        val banner = promoBanner
+-        promoClearFor = null
+-        if (!promoBlocked && banner != null) {
+-            delay(PROMO_CLEAR_MS)
+-            promoClearFor = banner
+-        }
+-    }
+-    // Whatever the user starts before the banner's turn puts it off to a later launch, uncounted.
+-    LaunchedEffect(userStarted) {
+-        val pending = promoBanner
+-        if (userStarted && pending != null) {
+-            Logger.i("Promo", "Put off ${pending.id}: the user started before its turn")
+-            promoBanner = null
+-        }
+-    }
+-    promoBanner?.takeIf { it == promoClearFor && !promoBlocked }?.let { banner ->
+-        LaunchedEffect(banner.id) {
+-            Logger.i("Promo", "On screen: ${banner.id}")
+-            Telemetry.event("promo", "id" to banner.id, "action" to "shown")
+-        }
+-        PromoBanner(
+-            banner = banner,
+-            onOpen = {
+-                Logger.i("Promo", "Opened ${banner.id}: ${banner.link}")
+-                Telemetry.event("promo", "id" to banner.id, "action" to "opened")
+-                promoBanner = null
+-                sharedViewModel.markPromoShown(banner.id)
+-                val link = banner.link
+-                when {
+-                    // The same router as links from the web and the widgets.
+-                    link.startsWith("simpmusic://") -> {
+-                        runCatching { Uri.parse(link) }.getOrNull()?.let {
+-                            sharedViewModel.setIntent(GenericIntent(data = it))
+-                        }
+-                    }
+-
+-                    // openUrl rather than LocalUriHandler, which throws where no browser answers.
+-                    link.startsWith("https://", ignoreCase = true) -> {
+-                        runCatching { openUrl(link) }
+-                    }
+-                    // Anything else is a mistake in the config: ignoring it beats crashing on a tap.
+-                }
+-            },
+-            onClose = {
+-                Logger.i("Promo", "Closed ${banner.id}")
+-                Telemetry.event("promo", "id" to banner.id, "action" to "closed")
+-                promoBanner = null
+-                sharedViewModel.markPromoShown(banner.id)
+-            },
+-            // No picture, no banner: closed without counting, so a later launch tries again.
+-            onFailed = {
+-                Logger.w("Promo", "Picture failed to load for ${banner.id}; closed without counting it")
+-                promoBanner = null
+-            },
+-        )
+-    }
+-
+-    if (shouldShowLogInAlert) {
+-        var doNotShowAgain by rememberSaveable {
+-            mutableStateOf(false)
+-        }
+-        AlertDialog(
+-            title = {
+-                Text(stringResource(Res.string.warning))
+-            },
+-            text = {
+-                Column {
+-                    Text(text = stringResource(Res.string.log_in_warning))
+-                    Spacer(modifier = Modifier.height(4.dp))
+-                    Row(
+-                        verticalAlignment = Alignment.CenterVertically,
+-                        modifier =
+-                            Modifier
+-                                .clip(RoundedCornerShape(8.dp))
+-                                .clickable {
+-                                    doNotShowAgain = !doNotShowAgain
+-                                }.fillMaxWidth(),
+-                    ) {
+-                        Checkbox(
+-                            checked = doNotShowAgain,
+-                            onCheckedChange = {
+-                                doNotShowAgain = it
+-                            },
+-                        )
+-                        Spacer(modifier = Modifier.width(5.dp))
+-                        Text(stringResource(Res.string.do_not_show_again))
+-                    }
+-                }
+-            },
+-            confirmButton = {
+-                TextButton(onClick = {
+-                    viewModel.doneShowLogInAlert(doNotShowAgain)
+-                    navController.navigate(LoginDestination)
+-                }) {
+-                    Text(stringResource(Res.string.go_to_log_in_page))
+-                }
+-            },
+-            dismissButton = {
+-                TextButton(onClick = {
+-                    viewModel.doneShowLogInAlert(doNotShowAgain)
+-                }) {
+-                    Text(stringResource(Res.string.cancel))
+-                }
+-            },
+-            onDismissRequest = {
+-                viewModel.doneShowLogInAlert()
+-            },
+-        )
+-    }
+-
+     Box {
+         PullToRefreshBox(
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/NotificationScreen.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/NotificationScreen.kt
+index d30cbdd..958c777 100644
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/NotificationScreen.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/NotificationScreen.kt
+@@ -33,4 +33,5 @@ import androidx.compose.material3.Icon
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
+ import androidx.compose.material3.TopAppBar
+ import androidx.compose.material3.TopAppBarDefaults
+@@ -63,4 +64,5 @@ import com.maxrave.domain.data.entities.NotificationEntity
+ import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
+ import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
++import com.maxrave.simpmusic.expect.ui.rememberNotificationSettingsAction
+ import com.maxrave.simpmusic.extension.barBlurStyle
+ import com.maxrave.simpmusic.extension.formatTimeAgo
+@@ -91,4 +93,5 @@ import simpmusic.composeapp.generated.resources.new_release
+ import simpmusic.composeapp.generated.resources.no_notification
+ import simpmusic.composeapp.generated.resources.notification
++import simpmusic.composeapp.generated.resources.settings
+ import simpmusic.composeapp.generated.resources.singles
+
+@@ -100,4 +103,5 @@ fun NotificationScreen(
+ ) {
+     val listNotification by viewModel.listNotification.collectAsStateWithLifecycle()
++    val openNotificationSettings = rememberNotificationSettingsAction()
+     val listState = rememberLazyListState()
+     val density = LocalDensity.current
+@@ -212,4 +216,11 @@ fun NotificationScreen(
+                     }
+                 },
++                actions = {
++                    if (openNotificationSettings != null) {
++                        TextButton(onClick = openNotificationSettings) {
++                            Text(stringResource(Res.string.settings))
++                        }
++                    }
++                },
+                 // Transparent, or the default surface container paints an opaque strip over the
+                 // very top of AmbientThemeGlow — the one part of it that actually carries colour.
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt
+index b40a304..66821e9 100644
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/HomeViewModel.kt
+@@ -75,8 +75,4 @@ class HomeViewModel(
+     val params: StateFlow<String?> = _params
+
+-    // For showing alert that should log in to YouTube
+-    private val _showLogInAlert: MutableStateFlow<Boolean> = MutableStateFlow(false)
+-    val showLogInAlert: StateFlow<Boolean> = _showLogInAlert
+-
+     val dataSyncId =
+         dataStoreManager
+@@ -92,11 +88,4 @@ class HomeViewModel(
+
+     init {
+-        if (runBlocking { dataStoreManager.cookie.first() }.isEmpty() &&
+-            runBlocking {
+-                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
+-            }
+-        ) {
+-            _showLogInAlert.update { true }
+-        }
+         homeJob = Job()
+         viewModelScope.launch {
+@@ -175,13 +164,4 @@ class HomeViewModel(
+     }
+
+-    fun doneShowLogInAlert(neverShowAgain: Boolean = false) {
+-        viewModelScope.launch {
+-            _showLogInAlert.update { false }
+-            if (neverShowAgain) {
+-                dataStoreManager.setShouldShowLogInRequiredAlert(false)
+-            }
+-        }
+-    }
+-
+     fun getHomeItemList(params: String? = null) {
+         loading.value = true
+diff --git a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
+index 317a8d7..11d0160 100644
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
+@@ -85 +84,0 @@
+-import com.maxrave.simpmusic.utils.decodePromos
+@@ -141,8 +140,4 @@ import kotlin.time.Duration.Companion.days
+ import kotlin.time.Duration.Companion.seconds
+
+-// DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
+-// so the ask comes back after an update - same policy as OPEN_APP_TIME.
+-const val FOOTGUNS_STAR_KEY = "footguns_starred"
+-
+ @OptIn(ExperimentalCoroutinesApi::class)
+ class SharedViewModel(
+@@ -201,7 +196,4 @@ class SharedViewModel(
+     val intent: StateFlow<GenericIntent?> = _intent
+
+-    private val _showNotificationPermissionDialog = MutableStateFlow(false)
+-    val showNotificationPermissionDialog: StateFlow<Boolean> = _showNotificationPermissionDialog
+-
+     private val _isOfficialBuild = MutableStateFlow(true)
+     val isOfficialBuild: StateFlow<Boolean> = _isOfficialBuild
+@@ -310,8 +302,4 @@ class SharedViewModel(
+     }
+
+-    val openAppTime: StateFlow<Int> = dataStoreManager.openAppTime.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), 0)
+-    private val _shareSavedLyrics: MutableStateFlow<Boolean> = MutableStateFlow(true)
+-    val shareSavedLyrics: StateFlow<Boolean> get() = _shareSavedLyrics
+-
+     // ---- Usage statistics (Full builds only: FOSS installs no sink). Every event is a log line; see Telemetry. ----
+
+@@ -499,11 +487,8 @@ class SharedViewModel(
+             log("SharedViewModel init")
+             if (dataStoreManager.appVersion.first() != VersionManager.getVersionName()) {
+-                dataStoreManager.resetOpenAppTime()
+-                dataStoreManager.putString(FOOTGUNS_STAR_KEY, "false")
+                 dataStoreManager.setAppVersion(
+                     VersionManager.getVersionName(),
+                 )
+             }
+-            dataStoreManager.openApp()
+             val timeLineJob =
+                 launch {
+@@ -561,10 +546,4 @@ class SharedViewModel(
+                     }
+                 }
+-            val shareSavedLyricsJob =
+-                launch {
+-                    dataStoreManager.helpBuildLyricsDatabase.distinctUntilChanged().collectLatest {
+-                        _shareSavedLyrics.value = it == TRUE
+-                    }
+-                }
+ //            val controllerStateJob =
+ //                launch {
+@@ -580,5 +559,4 @@ class SharedViewModel(
+             checkGetVideoJob.join()
+             lyricsProviderJob.join()
+-            shareSavedLyricsJob.join()
+ //            controllerStateJob.join()
+         }
+@@ -862,15 +840,4 @@ class SharedViewModel(
+     }
+
+-    fun showNotificationPermissionDialog() {
+-        _showNotificationPermissionDialog.value = true
+-    }
+-
+-    fun dismissNotificationPermissionDialog(doNotShowAgain: Boolean) {
+-        _showNotificationPermissionDialog.value = false
+-        if (doNotShowAgain) {
+-            putString("notification_permission_do_not_ask", "true")
+-        }
+-    }
+-
+     private fun getLikeStatus(videoId: String?) {
+         // Only the latest track may write: a slower reply for the previous track would otherwise
+@@ -962,11 +929,4 @@ class SharedViewModel(
+      * to this block's own text gets through.
+      */
+-    fun cachedPromos(): Flow<List<Promo>> =
+-        dataStoreManager
+-            .getString(Promo.cacheKey(appIdentity.isDevBuild))
+-            .distinctUntilChanged()
+-            .map(::decodePromos)
+-
+-    /** The same block's entries placed under the lyrics, as it changes. */
+     fun cachedLyricsPromos(): Flow<List<LyricsPromo>> =
+         dataStoreManager
+@@ -975,8 +935,5 @@ class SharedViewModel(
+             .map(::decodeLyricsPromos)
+
+-    /** The ids of the launch banners this app version has already shown. */
+-    suspend fun shownPromos(): Set<String> = shownPromosFlow().first()
+-
+-    /** The same ids as they change: the lyrics line stays on screen, and on two pages at once. */
++    /** The promotion IDs shown in this app version, as they change. */
+     fun shownPromosFlow(): Flow<Set<String>> =
+         dataStoreManager
+@@ -1532,6 +1489,4 @@ class SharedViewModel(
+
+     fun checkForUpdate() {
+-        // Raised before the coroutine starts, so Home's launch banner, which reads it right after
+-        // startup, can never miss a check that is already under way but not yet marked.
+         _isCheckingUpdate.value = true
+         viewModelScope.launch {
+@@ -1573,6 +1528,5 @@ class SharedViewModel(
+             }
+         }.invokeOnCompletion {
+-            // Also for a channel neither branch handles, and for a check that throws: the launch
+-            // banner waits for this flag, so it must never stay raised.
++            // Clear the checking state after unsupported channels and failed requests too.
+             _isCheckingUpdate.value = false
+         }
+@@ -2516,28 +2470,4 @@ class SharedViewModel(
+     }
+
+-    /** An app open for an activity created after the first in this process; init counts the first. */
+-    fun countAppOpen() {
+-        viewModelScope.launch { dataStoreManager.openApp() }
+-    }
+-
+-    fun onDoneReview(isDismissOnly: Boolean = true) {
+-        viewModelScope.launch {
+-            if (!isDismissOnly) {
+-                dataStoreManager.doneOpenAppTime()
+-            } else {
+-                dataStoreManager.openApp()
+-            }
+-        }
+-    }
+-
+-    fun onDoneRequestingShareLyrics(contributor: Pair<String, String>? = null) {
+-        viewModelScope.launch {
+-            dataStoreManager.setHelpBuildLyricsDatabase(true)
+-            dataStoreManager.setContributorLyricsDatabase(
+-                contributor,
+-            )
+-        }
+-    }
+-
+     fun setBitmap(bitmap: ImageBitmap?) {
+         _nowPlayingScreenData.update {
+diff --git a/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/background/IosBackgroundWork.kt b/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/background/IosBackgroundWork.kt
+index f5af2fe..64eda27 100644
+--- a/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/background/IosBackgroundWork.kt
++++ b/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/background/IosBackgroundWork.kt
+@@ -55 +54,0 @@
+-import platform.UserNotifications.UNAuthorizationOptionAlert
+@@ -56 +54,0 @@
+-import platform.UserNotifications.UNAuthorizationOptionBadge
+@@ -57 +54,0 @@
+-import platform.UserNotifications.UNAuthorizationOptionSound
+@@ -111,7 +108,4 @@ object IosBackgroundWork {
+     /** Every return to the foreground: Smart downloads (as MainActivity.onStart) and whatever is due. */
+     fun onForeground() {
+-        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
+-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
+-        ) { _, _ -> }
+         runCatching { getKoin().get<SharedViewModel>().runSmartDownloadsIfDue() }
+         // ponytail: a fixed 5-minute gap between app-open rounds, MainActivity's rule; background
+diff --git a/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.ios.kt b/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.ios.kt
+new file mode 100644
+index 0000000..905c0b7
+--- /dev/null
++++ b/composeApp/src/iosMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.ios.kt
+@@ -0,0 +1,29 @@
++package com.maxrave.simpmusic.expect.ui
++
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
++import com.maxrave.simpmusic.expect.openUrl
++import platform.UIKit.UIApplicationOpenSettingsURLString
++import platform.UserNotifications.UNAuthorizationOptionAlert
++import platform.UserNotifications.UNAuthorizationOptionBadge
++import platform.UserNotifications.UNAuthorizationOptionSound
++import platform.UserNotifications.UNAuthorizationStatusNotDetermined
++import platform.UserNotifications.UNUserNotificationCenter
++
++@Composable
++actual fun rememberNotificationSettingsAction(): (() -> Unit)? =
++    remember {
++        {
++            val center = UNUserNotificationCenter.currentNotificationCenter()
++            center.getNotificationSettingsWithCompletionHandler { settings ->
++                when (settings?.authorizationStatus) {
++                    null -> Unit
++                    UNAuthorizationStatusNotDetermined ->
++                        center.requestAuthorizationWithOptions(
++                            UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
++                        ) { _, _ -> }
++                    else -> openUrl(UIApplicationOpenSettingsURLString)
++                }
++            }
++        }
++    }
+diff --git a/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt b/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt
+index ace744a..cba55ac 100644
+--- a/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt
++++ b/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt
+@@ -329,6 +329,4 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
+             )
+         var isVisible by remember { mutableStateOf(true) }
+-        val showNotificationPermissionDialog by
+-            desktopNotificationManager.shouldShowPermissionDialog.collectAsState()
+         // The single-instance guard now runs before startKoin (top of
+         // runDesktopApp). Here we only react to a restore request raised when a
+@@ -547,9 +545,4 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
+                 }
+                 App(
+-                    showDesktopNotificationPermissionDialog = showNotificationPermissionDialog,
+-                    onDismissDesktopNotificationPermissionDialog =
+-                        desktopNotificationManager::dismissPermissionDialog,
+-                    onOpenDesktopNotificationSettings =
+-                        desktopNotificationManager::openNotificationSettings,
+                     // macOS only; full screen hides the title bar, so the panels get their gap back.
+                     desktopPanelTop = if (isMacOS && !DesktopFullscreen.isFullscreen) 0.dp else 8.dp,
+diff --git a/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.jvm.kt b/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.jvm.kt
+new file mode 100644
+index 0000000..cb52244
+--- /dev/null
++++ b/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/NotificationSettings.jvm.kt
+@@ -0,0 +1,12 @@
++package com.maxrave.simpmusic.expect.ui
++
++import androidx.compose.runtime.Composable
++import com.maxrave.domain.notification.DesktopNotificationManager
++import org.koin.compose.koinInject
++
++@Composable
++actual fun rememberNotificationSettingsAction(): (() -> Unit)? {
++    if (!System.getProperty("os.name", "").contains("Mac", ignoreCase = true)) return null
++    val manager: DesktopNotificationManager = koinInject()
++    return manager::openNotificationSettings
++}
+diff --git a/core/domain/src/jvmMain/kotlin/com/maxrave/domain/notification/DesktopNotificationManager.kt b/core/domain/src/jvmMain/kotlin/com/maxrave/domain/notification/DesktopNotificationManager.kt
+index 175c474..41bae99 100644
+--- a/core/domain/src/jvmMain/kotlin/com/maxrave/domain/notification/DesktopNotificationManager.kt
++++ b/core/domain/src/jvmMain/kotlin/com/maxrave/domain/notification/DesktopNotificationManager.kt
+@@ -13,8 +13,5 @@ interface DesktopNotificationManager {
+     val permissionState: StateFlow<DesktopNotificationPermissionState>
+
+-    /** True only for the macOS reminder shown on a later launch after permission was denied. */
+-    val shouldShowPermissionDialog: StateFlow<Boolean>
+-
+-    /** Starts platform initialization and, on first-use macOS installs, requests authorization. */
++    /** Starts platform initialization and reads notification authorization. */
+     fun initialize()
+
+@@ -34,9 +31,6 @@ interface DesktopNotificationManager {
+     fun dismiss(id: String)
+
+-    /** Closes the macOS reminder, optionally suppressing it on future launches. */
+-    fun dismissPermissionDialog(doNotShowAgain: Boolean)
+-
+-    /** Closes the reminder and opens macOS notification settings. */
+-    fun openNotificationSettings(doNotShowAgain: Boolean)
++    /** Requests macOS authorization on first use or opens notification settings. */
++    fun openNotificationSettings()
+ }
+
+diff --git a/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/di/DesktopPlayerModule.kt b/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/di/DesktopPlayerModule.kt
+index 17be485..6c8a7f3 100644
+--- a/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/di/DesktopPlayerModule.kt
++++ b/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/di/DesktopPlayerModule.kt
+@@ -58,7 +58,5 @@ private val desktopPlayerModule =
+         }
+         single<DesktopNotificationManager> {
+-            NucleusDesktopNotificationManager(
+-                dataStoreManager = get(),
+-            )
++            NucleusDesktopNotificationManager()
+         }
+         single<DownloadHandler> {
+diff --git a/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/notification/NucleusDesktopNotificationManager.kt b/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/notification/NucleusDesktopNotificationManager.kt
+index 59371af..290deb6 100644
+--- a/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/notification/NucleusDesktopNotificationManager.kt
++++ b/core/media/media-jvm/src/main/java/com/simpmusic/media_jvm/notification/NucleusDesktopNotificationManager.kt
+@@ -3 +2,0 @@
+-import com.maxrave.domain.manager.DataStoreManager
+@@ -20,15 +19,11 @@ import kotlinx.coroutines.asCoroutineDispatcher
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.StateFlow
+-import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.launch
+
+ private const val TAG = "DesktopNotificationManager"
+-private const val DO_NOT_ASK_AGAIN_KEY = "desktop_notification_permission_do_not_ask"
+ private const val MACOS_NOTIFICATION_SETTINGS_URL =
+     "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
+
+-internal class NucleusDesktopNotificationManager(
+-    private val dataStoreManager: DataStoreManager,
+-) : DesktopNotificationManager {
++internal class NucleusDesktopNotificationManager : DesktopNotificationManager {
+     private val initialized = AtomicBoolean(false)
+     private val platform = DesktopNotificationPlatform.current()
+@@ -45,13 +40,8 @@ internal class NucleusDesktopNotificationManager(
+         _permissionState
+
+-    private val _shouldShowPermissionDialog = MutableStateFlow(false)
+-    override val shouldShowPermissionDialog: StateFlow<Boolean> =
+-        _shouldShowPermissionDialog
+-
+     /** Native handles and pending work are confined to [dispatcher]. */
+     private val handles = mutableMapOf<String, NotificationHandle>()
+     private val pendingNotifications = linkedMapOf<String, PendingNotification>()
+-    private var requestedPermissionThisSession = false
+-    private var showedPermissionDialogThisSession = false
++    private var permissionRequestInFlight = false
+
+     override fun initialize() {
+@@ -67,5 +57,5 @@ internal class NucleusDesktopNotificationManager(
+
+             when (platform) {
+-                DesktopNotificationPlatform.MACOS -> queryMacPermission(showReminder = true)
++                DesktopNotificationPlatform.MACOS -> queryMacPermission()
+                 DesktopNotificationPlatform.WINDOWS,
+                 DesktopNotificationPlatform.LINUX,
+@@ -86,5 +76,5 @@ internal class NucleusDesktopNotificationManager(
+         initialize()
+         scope.launch {
+-            queryMacPermission(showReminder = false)
++            queryMacPermission()
+         }
+     }
+@@ -123,30 +113,23 @@ internal class NucleusDesktopNotificationManager(
+     }
+
+-    override fun dismissPermissionDialog(doNotShowAgain: Boolean) {
+-        scope.launch {
+-            persistDoNotAskAgain(doNotShowAgain)
+-            _shouldShowPermissionDialog.value = false
+-        }
+-    }
+-
+-    override fun openNotificationSettings(doNotShowAgain: Boolean) {
++    override fun openNotificationSettings() {
+         if (platform != DesktopNotificationPlatform.MACOS) return
+-        scope.launch {
+-            persistDoNotAskAgain(doNotShowAgain)
+-            _shouldShowPermissionDialog.value = false
+-            runCatching {
+-                ProcessBuilder("open", MACOS_NOTIFICATION_SETTINGS_URL).start()
+-            }.onFailure {
+-                Logger.w(TAG, "Could not open macOS notification settings: ${it.message}")
+-            }
+-        }
++        initialize()
++        scope.launch { queryMacPermission(userRequested = true) }
+     }
+
+-    private fun queryMacPermission(showReminder: Boolean) {
++    private fun queryMacPermission(userRequested: Boolean = false) {
+         NotificationCenter.getNotificationSettings { settings ->
+             scope.launch {
++                if (permissionRequestInFlight) return@launch
+                 when (settings.authorizationStatus) {
+-                    AuthorizationStatus.NOT_DETERMINED -> requestMacPermission()
+-                    AuthorizationStatus.DENIED -> handleMacPermissionDenied(showReminder)
++                    AuthorizationStatus.NOT_DETERMINED if userRequested -> requestMacPermission()
++                    AuthorizationStatus.NOT_DETERMINED,
++                    AuthorizationStatus.DENIED,
++                    -> {
++                        _permissionState.value = DesktopNotificationPermissionState.DENIED
++                        pendingNotifications.clear()
++                        if (userRequested) openMacNotificationSettings()
++                    }
+                     AuthorizationStatus.AUTHORIZED,
+                     AuthorizationStatus.PROVISIONAL,
+@@ -154,6 +137,6 @@ internal class NucleusDesktopNotificationManager(
+                     -> {
+                         _permissionState.value = DesktopNotificationPermissionState.AUTHORIZED
+-                        _shouldShowPermissionDialog.value = false
+                         flushPendingNotifications()
++                        if (userRequested) openMacNotificationSettings()
+                     }
+                 }
+@@ -163,6 +146,5 @@ internal class NucleusDesktopNotificationManager(
+
+     private fun requestMacPermission() {
+-        if (requestedPermissionThisSession) return
+-        requestedPermissionThisSession = true
++        permissionRequestInFlight = true
+         _permissionState.value = DesktopNotificationPermissionState.REQUESTING
+         NotificationCenter.requestAuthorization(
+@@ -170,27 +152,18 @@ internal class NucleusDesktopNotificationManager(
+         ) { _, error ->
+             scope.launch {
++                permissionRequestInFlight = false
+                 if (error != null) {
+-                    Logger.w(TAG, "Could not request notification permission: $error")
++                    Logger.w(TAG, "Could not request notification permission: " + error)
+                 }
+-                // The OS result is authoritative. Do not show the reminder in this process when
+-                // the first system prompt is denied; it is considered on the next app launch.
+-                queryMacPermission(showReminder = false)
++                queryMacPermission()
+             }
+         }
+     }
+
+-    private suspend fun handleMacPermissionDenied(showReminder: Boolean) {
+-        _permissionState.value = DesktopNotificationPermissionState.DENIED
+-        pendingNotifications.clear()
+-        if (!showReminder || requestedPermissionThisSession || showedPermissionDialogThisSession) return
+-        if (dataStoreManager.getString(DO_NOT_ASK_AGAIN_KEY).first() == DataStoreManager.TRUE) return
+-
+-        showedPermissionDialogThisSession = true
+-        _shouldShowPermissionDialog.value = true
+-    }
+-
+-    private suspend fun persistDoNotAskAgain(doNotShowAgain: Boolean) {
+-        if (doNotShowAgain) {
+-            dataStoreManager.putString(DO_NOT_ASK_AGAIN_KEY, DataStoreManager.TRUE)
++    private fun openMacNotificationSettings() {
++        runCatching {
++            ProcessBuilder("open", MACOS_NOTIFICATION_SETTINGS_URL).start()
++        }.onFailure {
++            Logger.w(TAG, "Could not open macOS notification settings: " + it.message)
+         }
+     }

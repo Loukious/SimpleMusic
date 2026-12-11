@@ -7,7 +7,7 @@ import platform.UIKit.alternateIconName
 import platform.UIKit.setAlternateIconName
 import platform.UIKit.supportsAlternateIcons
 
-// The alternate icon sets in iosApp/SimpMusic/Assets.xcassets, by the AppIconStyle they stand for.
+// The alternate icon sets in iosApp/SimpleMusic/Assets.xcassets, by the AppIconStyle they stand for.
 // LIQUID_GLASS is the primary AppIcon, which iOS names null.
 private val IconNames =
     mapOf(

@@ -30,7 +30,7 @@ class ListenTogetherLinkTest {
 
     @Test
     fun findsTheLinkInsideTheShareMessage() {
-        val message = "Join my SimpMusic room with code ABCD1234\n${listenTogetherLink("ABCD1234")}"
+        val message = "Join my SimpleMusic room with code ABCD1234\n${listenTogetherLink("ABCD1234")}"
         assertEquals("ABCD1234", roomCodeFromText(message))
     }
 

@@ -52,9 +52,6 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.dateByAddingTimeInterval
 import platform.Foundation.timeIntervalSince1970
-import platform.UserNotifications.UNAuthorizationOptionAlert
-import platform.UserNotifications.UNAuthorizationOptionBadge
-import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNMutableNotificationContent
@@ -78,8 +75,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 object IosBackgroundWork {
     private const val TAG = "IosBackgroundWork"
     private const val REFRESH_TASK = "com.maxrave.simpmusic.refresh"
-    private const val RELEASES_KEY = "simpmusic.lastReleaseCheck"
-    private const val BLOG_KEY = "simpmusic.lastBlogCheck"
+    private const val RELEASES_KEY = "simplemusic.lastReleaseCheck"
+    private const val BLOG_KEY = "simplemusic.lastBlogCheck"
     private const val RELEASES_EVERY_MS = 12L * 60 * 60 * 1000
     private const val BLOG_EVERY_MS = 24L * 60 * 60 * 1000
     private const val FEED_URL = "https://www.simpmusic.org/rss.xml"
@@ -113,9 +110,6 @@ object IosBackgroundWork {
 
     /** Every return to the foreground: Smart downloads (as MainActivity.onStart) and whatever is due. */
     fun onForeground() {
-        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
-        ) { _, _ -> }
         runCatching { getKoin().get<SharedViewModel>().runSmartDownloadsIfDue() }
         // ponytail: a fixed 5-minute gap between app-open rounds, MainActivity's rule; background
         // refreshes run one too, standing in for Android's 15-minute WorkManager job.
@@ -266,7 +260,7 @@ object IosBackgroundWork {
         val commonRepository = getKoin().get<CommonRepository>()
         val xml =
             HttpClient(Darwin).use { client ->
-                client.get(FEED_URL) { header("User-Agent", "SimpMusic") }.bodyAsText()
+                client.get(FEED_URL) { header("User-Agent", "SimpleMusic") }.bodyAsText()
             }
         val nowMillis = nowMs()
         val seenSlugs = HashSet<String>()
@@ -337,7 +331,7 @@ object IosBackgroundWork {
             }
         val now = nowMs()
         if (now - dataStore.autoBackupLastTime.first() < interval) return
-        // Files › SimpMusic › backup, as Download/SimpMusic is on Android. Only the archive is written:
+        // Files › SimpleMusic › backup, as Download/SimpleMusic is on Android. Only the archive is written:
         // backupNative would also open the export sheet, which is for the Backup button alone.
         val folder = documentsDirectory() + "/" + IOS_BACKUP_FOLDER
         NSFileManager.defaultManager.createDirectoryAtPath(folder, withIntermediateDirectories = true, attributes = null, error = null)
