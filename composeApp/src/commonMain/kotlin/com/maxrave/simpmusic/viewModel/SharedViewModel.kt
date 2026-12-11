@@ -466,7 +466,7 @@ class SharedViewModel(
         usageStatisticsRepository.reportSettings(groups)
     }
 
-    init {
+    private fun startObservers() {
         startUsageStatistics()
         viewModelScope.launch {
             log("SharedViewModel init")
@@ -2585,6 +2585,11 @@ class SharedViewModel(
     fun isUserLoggedInFlow(): Flow<Boolean> = dataStoreManager.cookie.map { it.isNotEmpty() }
 
     fun isCombineFavoriteAndYTLiked(): Boolean = runBlocking { dataStoreManager.combineLocalAndYouTubeLiked.first() == TRUE }
+
+    // A restored track can reach the lyrics observer inline on Main.immediate.
+    init {
+        startObservers()
+    }
 }
 
 sealed class UIEvent {

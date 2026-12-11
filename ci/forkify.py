@@ -14,6 +14,8 @@ than just a rebranded copy:
      default instead of scheduling the RSS worker for every fresh install.
   4. Avoid applying upstream F-Droid signing-key enforcement to this independently
      signed fork (regular and vivo release variants share MainActivity).
+  5. Start shared view model observers after their state is initialized,
+     including when Android has already restored the playback queue.
 
 Every code replacement is EXACT and verified: if upstream edits any of the
 touched regions, this script exits non-zero with the failing pattern so the
@@ -33,6 +35,30 @@ FORK_REPOINTS = [
 ]
 
 EXACT_EDITS = [
+    # ---- Initialize startup state before collecting restored playback ----
+    (
+        "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt",
+        """    init {
+        startUsageStatistics()
+        viewModelScope.launch {""",
+        """    private fun startObservers() {
+        startUsageStatistics()
+        viewModelScope.launch {""",
+    ),
+    (
+        "composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt",
+        """}
+
+sealed class UIEvent {""",
+        """
+    // A restored track can reach the lyrics observer inline on Main.immediate.
+    init {
+        startObservers()
+    }
+}
+
+sealed class UIEvent {""",
+    ),
     # ---- Fork APKs use a different signing key from upstream's F-Droid build ----
     # MainActivity is shared by androidApp and vivoAndroidApp, so a single
     # exact edit covers both release variants on every upstream rebuild.
