@@ -233,7 +233,7 @@ internal fun ColumnScope.LyricsSheetHeader(
 fun LyricsSource.label(): String =
     stringResource(
         when (this) {
-            LyricsSource.SIMPMUSIC -> Res.string.simpmusic_lyrics
+            LyricsSource.SIMPLEMUSIC -> Res.string.simpmusic_lyrics
             LyricsSource.SPOTIFY -> Res.string.spotify
             LyricsSource.LRCLIB -> Res.string.lrclib
             LyricsSource.BETTER_LYRICS -> Res.string.better_lyrics
@@ -244,7 +244,7 @@ fun LyricsSource.label(): String =
         },
     )
 
-/** "SimpMusic Lyrics, LRCLIB, BetterLyrics, +3": the sources that will be asked, for the Settings row. */
+/** "SimpleMusic Lyrics, LRCLIB, BetterLyrics, +3": the sources that will be asked, for the Settings row. */
 @Composable
 fun List<LyricsSourceSetting>.summary(spotifyLoggedIn: Boolean): String {
     val names = filter { it.enabled && (it.source != LyricsSource.SPOTIFY || spotifyLoggedIn) }.map { it.source.label() }

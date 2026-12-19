@@ -1,5 +1,5 @@
 Mới:
-- SimpMusic trên iPhone
+- SimpleMusic trên iPhone
 - Scrobble ListenBrainz, ra lệnh giọng nói trên Android Auto
 - Nhập playlist Spotify và Apple Music
 - Dịch lời miễn phí bằng Kilo, lịch nghe nhạc

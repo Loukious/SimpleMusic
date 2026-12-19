@@ -31,7 +31,7 @@ import simpmusic.composeapp.generated.resources.help_report_bug_description
 /** Where users get help: the Home avatar menu's Help & feedback sheet and the top group of Settings. */
 object HelpLinks {
     const val DISCORD = "https://discord.gg/Rq5tWVM9Hg"
-    const val GITHUB_ISSUES = "https://github.com/maxrave-dev/SimpMusic/issues"
+    const val GITHUB_ISSUES = "https://github.com/Loukious/SimpleMusic/issues"
     const val REDDIT = "https://www.reddit.com/r/simpmusic_app/"
 }
 

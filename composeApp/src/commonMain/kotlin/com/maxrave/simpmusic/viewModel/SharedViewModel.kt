@@ -89,7 +89,6 @@ import com.maxrave.simpmusic.ui.theme.toTextSize
 import com.maxrave.simpmusic.utils.LyricsPromo
 import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.utils.decodeLyricsPromos
-import com.maxrave.simpmusic.utils.decodePromos
 import com.maxrave.simpmusic.utils.shownPromoIds
 import com.maxrave.simpmusic.utils.withShownPromo
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
@@ -153,10 +152,6 @@ import com.maxrave.simpmusic.utils.SmallerArtwork
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.delay
 
-// DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
-// so the ask comes back after an update - same policy as OPEN_APP_TIME.
-const val FOOTGUNS_STAR_KEY = "footguns_starred"
-
 /** How long one lyrics source may take. */
 private val LYRICS_SOURCE_TIMEOUT = 12.seconds
 
@@ -218,9 +213,6 @@ class SharedViewModel(
 
     private val _intent: MutableStateFlow<GenericIntent?> = MutableStateFlow(null)
     val intent: StateFlow<GenericIntent?> = _intent
-
-    private val _showNotificationPermissionDialog = MutableStateFlow(false)
-    val showNotificationPermissionDialog: StateFlow<Boolean> = _showNotificationPermissionDialog
 
     private val _isOfficialBuild = MutableStateFlow(true)
     val isOfficialBuild: StateFlow<Boolean> = _isOfficialBuild
@@ -332,10 +324,6 @@ class SharedViewModel(
     fun setLastPlayerViewTab(tabName: String) {
         _lastPlayerViewTab.value = tabName
     }
-
-    val openAppTime: StateFlow<Int> = dataStoreManager.openAppTime.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), 0)
-    private val _shareSavedLyrics: MutableStateFlow<Boolean> = MutableStateFlow(true)
-    val shareSavedLyrics: StateFlow<Boolean> get() = _shareSavedLyrics
 
     // ---- Usage statistics (Full builds only: FOSS installs no sink). Every event is a log line; see Telemetry. ----
 
@@ -535,7 +523,7 @@ class SharedViewModel(
         usageStatisticsRepository.reportSettings(groups)
     }
 
-    init {
+    private fun startObservers() {
         startUsageStatistics()
         if (getPlatform() == Platform.Desktop) {
             viewModelScope.launch {
@@ -551,13 +539,10 @@ class SharedViewModel(
         viewModelScope.launch {
             log("SharedViewModel init")
             if (dataStoreManager.appVersion.first() != VersionManager.getVersionName()) {
-                dataStoreManager.resetOpenAppTime()
-                dataStoreManager.putString(FOOTGUNS_STAR_KEY, "false")
                 dataStoreManager.setAppVersion(
                     VersionManager.getVersionName(),
                 )
             }
-            dataStoreManager.openApp()
             val timeLineJob =
                 launch {
                     nowPlayingState
@@ -625,12 +610,6 @@ class SharedViewModel(
                         if (nowPlayingState.value?.mediaItem?.isVideo() == true) refetchLyrics()
                     }
                 }
-            val shareSavedLyricsJob =
-                launch {
-                    dataStoreManager.helpBuildLyricsDatabase.distinctUntilChanged().collectLatest {
-                        _shareSavedLyrics.value = it == TRUE
-                    }
-                }
 //            val controllerStateJob =
 //                launch {
 //                    controllerState.map { it.isLiked }.distinctUntilChanged().collectLatest {
@@ -644,7 +623,6 @@ class SharedViewModel(
             timeLineJob.join()
             checkGetVideoJob.join()
             lyricsSourcesJob.join()
-            shareSavedLyricsJob.join()
 //            controllerStateJob.join()
         }
 
@@ -913,7 +891,7 @@ class SharedViewModel(
     }
 
     /**
-     * Finishes a Discord login from the `simpmusic://discord-auth` redirect (Full builds). Like the
+     * Finishes a Discord login from the `simplemusic://discord-auth` redirect (Full builds). Like the
      * Last.fm callback, the login screen is already open and closes itself once a login is stored.
      */
     fun completeDiscordLogin(callbackUrl: String) {
@@ -923,17 +901,6 @@ class SharedViewModel(
             } else {
                 makeToast(getString(Res.string.discord_login_failed))
             }
-        }
-    }
-
-    fun showNotificationPermissionDialog() {
-        _showNotificationPermissionDialog.value = true
-    }
-
-    fun dismissNotificationPermissionDialog(doNotShowAgain: Boolean) {
-        _showNotificationPermissionDialog.value = false
-        if (doNotShowAgain) {
-            putString("notification_permission_do_not_ask", "true")
         }
     }
 
@@ -1026,23 +993,13 @@ class SharedViewModel(
      * the whole settings file (the playback position is saved every few seconds), so only a change
      * to this block's own text gets through.
      */
-    fun cachedPromos(): Flow<List<Promo>> =
-        dataStoreManager
-            .getString(Promo.cacheKey(appIdentity.isDevBuild))
-            .distinctUntilChanged()
-            .map(::decodePromos)
-
-    /** The same block's entries placed under the lyrics, as it changes. */
     fun cachedLyricsPromos(): Flow<List<LyricsPromo>> =
         dataStoreManager
             .getString(Promo.cacheKey(appIdentity.isDevBuild))
             .distinctUntilChanged()
             .map(::decodeLyricsPromos)
 
-    /** The ids of the launch banners this app version has already shown. */
-    suspend fun shownPromos(): Set<String> = shownPromosFlow().first()
-
-    /** The same ids as they change: the lyrics line stays on screen, and on two pages at once. */
+    /** The promotion IDs shown in this app version, as they change. */
     fun shownPromosFlow(): Flow<Set<String>> =
         dataStoreManager
             .getString(Promo.shownKey(appIdentity.isDevBuild))
@@ -1069,7 +1026,7 @@ class SharedViewModel(
         _libraryTabRequest.value = tab
     }
 
-    // The song recognition sheet asked for from outside Search (simpmusic://recognize, the Quick
+    // The song recognition sheet asked for from outside Search (simplemusic://recognize, the Quick
     // Settings tile); Search opens it the next time it composes and clears the request.
     private val _songRecognitionRequest = MutableStateFlow(false)
     val songRecognitionRequest: StateFlow<Boolean> = _songRecognitionRequest.asStateFlow()
@@ -1245,7 +1202,7 @@ class SharedViewModel(
     /**
      * Delete lyrics in the song menu, for [shown], the lyrics on screen when it was tapped, with the song and
      * the ids they carry. They go from this device with their saved translation, and from the screen if it
-     * still shows them. SimpMusic lyrics, and a SimpMusic translation shown with them, are also taken off the
+     * still shows them. SimpleMusic lyrics, and a SimpleMusic translation shown with them, are also taken off the
      * server on their own, with nothing waiting for it; see [removeFromSimpMusic].
      */
     /** The genres stored for [videoId] as they change (null until looked up), for the Info sheet. */
@@ -1266,9 +1223,9 @@ class SharedViewModel(
             resetLyricsVoteState()
             _nowPlayingScreenData.update { it.copy(lyricsData = null, lyricsNotFound = true) }
         }
-        val translatedId = shown.translatedLyrics?.takeIf { it.second == LyricsProvider.SIMPMUSIC }?.first?.simpMusicLyrics?.id
+        val translatedId = shown.translatedLyrics?.takeIf { it.second == LyricsProvider.SIMPLEMUSIC }?.first?.simpMusicLyrics?.id
         viewModelScope.launch {
-            // A provider's copy is remembered by its id, and so is a SimpMusic translation, which would otherwise
+            // A provider's copy is remembered by its id, and so is a SimpleMusic translation, which would otherwise
             // come back under other lyrics; the offline copy only has to go from the cache.
             lyricsCanvasRepository.deleteLyrics(
                 videoId,
@@ -1276,12 +1233,12 @@ class SharedViewModel(
                     shown.lyrics.id
                         ?.takeIf { shown.lyricsProvider != LyricsProvider.OFFLINE }
                         ?.let { shown.lyricsProvider.name to it },
-                    translatedId?.let { LyricsProvider.SIMPMUSIC.name to it },
+                    translatedId?.let { LyricsProvider.SIMPLEMUSIC.name to it },
                 ),
             )
         }
         val lyricsId = shown.lyrics.simpMusicLyrics?.id ?: shown.lyrics.id
-        if (shown.lyricsProvider == LyricsProvider.SIMPMUSIC && lyricsId != null) {
+        if (shown.lyricsProvider == LyricsProvider.SIMPLEMUSIC && lyricsId != null) {
             viewModelScope.launch { removeFromSimpMusic(lyricsId, translated = false) }
         }
         if (translatedId != null) {
@@ -1290,7 +1247,7 @@ class SharedViewModel(
     }
 
     /**
-     * Deletes SimpMusic lyrics or a translation [id] on the server under the contributor email, which the server
+     * Deletes SimpleMusic lyrics or a translation [id] on the server under the contributor email, which the server
      * checks against the one it was contributed with. Without an email, or when the server refuses (someone
      * else's), it is voted down instead.
      */
@@ -1657,8 +1614,6 @@ class SharedViewModel(
     val updateResponse: StateFlow<UpdateData?> = _updateResponse
 
     fun checkForUpdate() {
-        // Raised before the coroutine starts, so Home's launch banner, which reads it right after
-        // startup, can never miss a check that is already under way but not yet marked.
         _isCheckingUpdate.value = true
         viewModelScope.launch {
             val updateChannel = dataStoreManager.updateChannel.first()
@@ -1698,8 +1653,7 @@ class SharedViewModel(
                 }
             }
         }.invokeOnCompletion {
-            // Also for a channel neither branch handles, and for a check that throws: the launch
-            // banner waits for this flag, so it must never stay raised.
+            // Clear the checking state after unsupported channels and failed requests too.
             _isCheckingUpdate.value = false
         }
     }
@@ -1754,7 +1708,7 @@ class SharedViewModel(
         duration: Int, // 0 if translated lyrics
         inputLyrics: Lyrics?,
         isTranslatedLyrics: Boolean,
-        lyricsProvider: LyricsProvider = LyricsProvider.SIMPMUSIC,
+        lyricsProvider: LyricsProvider = LyricsProvider.SIMPLEMUSIC,
         isPicked: Boolean = false, // the user chose them in Find other lyrics
         contribute: Boolean = true, // false while better ones may still come, and for a pick already contributed
     ) {
@@ -1853,7 +1807,7 @@ class SharedViewModel(
                         )
                         log("Removed out-of-sync translated lyrics for $videoId")
                         val simpMusicLyricsId = lyrics.simpMusicLyrics?.id
-                        if (lyricsProvider == LyricsProvider.SIMPMUSIC && !simpMusicLyricsId.isNullOrEmpty()) {
+                        if (lyricsProvider == LyricsProvider.SIMPLEMUSIC && !simpMusicLyricsId.isNullOrEmpty()) {
                             viewModelScope.launch {
                                 lyricsCanvasRepository
                                     .voteSimpMusicTranslatedLyrics(
@@ -1862,11 +1816,11 @@ class SharedViewModel(
                                     ).collectLatest {
                                         when (it) {
                                             is Resource.Error -> {
-                                                Logger.w(tag, "Vote SimpMusic Translated Lyrics Error ${it.message}")
+                                                Logger.w(tag, "Vote SimpleMusic Translated Lyrics Error ${it.message}")
                                             }
 
                                             is Resource.Success -> {
-                                                Logger.d(tag, "Vote SimpMusic Translated Lyrics Success")
+                                                Logger.d(tag, "Vote SimpleMusic Translated Lyrics Success")
                                             }
                                         }
                                     }
@@ -1885,12 +1839,12 @@ class SharedViewModel(
                 dataStoreManager.helpBuildLyricsDatabase.first() == TRUE
             } &&
                 contribute &&
-                lyricsProvider != LyricsProvider.SIMPMUSIC
+                lyricsProvider != LyricsProvider.SIMPLEMUSIC
         if (_nowPlayingState.value?.songEntity?.videoId == videoId) {
             val track = _nowPlayingState.value?.track
             when (isTranslatedLyrics) {
                 true -> {
-                    if (lyricsProvider == LyricsProvider.SIMPMUSIC) {
+                    if (lyricsProvider == LyricsProvider.SIMPLEMUSIC) {
                         _translatedVoteState.value =
                             VoteData(
                                 id = lyrics.simpMusicLyrics?.id ?: "",
@@ -1917,11 +1871,11 @@ class SharedViewModel(
                                 ).collect {
                                     when (it) {
                                         is Resource.Error -> {
-                                            log("Insert SimpMusic Translated Lyrics Error ${it.message}", LogLevel.WARN)
+                                            log("Insert SimpleMusic Translated Lyrics Error ${it.message}", LogLevel.WARN)
                                         }
 
                                         is Resource.Success -> {
-                                            log("Insert SimpMusic Translated Lyrics Success")
+                                            log("Insert SimpleMusic Translated Lyrics Success")
                                         }
                                     }
                                 }
@@ -1930,7 +1884,7 @@ class SharedViewModel(
                 }
 
                 false -> {
-                    if (lyricsProvider == LyricsProvider.SIMPMUSIC) {
+                    if (lyricsProvider == LyricsProvider.SIMPLEMUSIC) {
                         _lyricsVoteState.value =
                             VoteData(
                                 id = lyrics.simpMusicLyrics?.id ?: "",
@@ -1971,11 +1925,11 @@ class SharedViewModel(
                                 ).collect {
                                     when (it) {
                                         is Resource.Error -> {
-                                            Logger.w(tag, "Insert SimpMusic Lyrics Error ${it.message}")
+                                            Logger.w(tag, "Insert SimpleMusic Lyrics Error ${it.message}")
                                         }
 
                                         is Resource.Success -> {
-                                            Logger.d(tag, "Insert SimpMusic Lyrics Success")
+                                            Logger.d(tag, "Insert SimpleMusic Lyrics Success")
                                         }
                                     }
                                 }
@@ -2118,7 +2072,7 @@ class SharedViewModel(
         duration: Int,
     ): Flow<Resource<Lyrics>> =
         when (source) {
-            LyricsSource.SIMPMUSIC -> lyricsCanvasRepository.getSimpMusicLyrics(song.videoId)
+            LyricsSource.SIMPLEMUSIC -> lyricsCanvasRepository.getSimpMusicLyrics(song.videoId)
 
             LyricsSource.SPOTIFY ->
                 lyricsCanvasRepository.getSpotifyLyrics(
@@ -2163,7 +2117,7 @@ class SharedViewModel(
         lyricsTranslations.values.removeAll { it.isCompleted }
         lyricsTranslations[videoId] =
             viewModelScope.launch {
-                if (provider == LyricsProvider.SIMPMUSIC) {
+                if (provider == LyricsProvider.SIMPLEMUSIC) {
                     getSimpMusicTranslatedLyrics(videoId, lyrics)
                 } else {
                     getAITranslationLyrics(videoId, lyrics)
@@ -2186,11 +2140,11 @@ class SharedViewModel(
         lyricsCanvasRepository.getSimpMusicTranslatedLyrics(videoId, translationLanguage).collectLatest { response ->
             val data = response.data
             when (response) {
-                is Resource.Success if (data != null && !data.isDeleted(videoId, LyricsProvider.SIMPMUSIC)) -> {
-                    // If SimpMusic translated lyrics are RICH_SYNCED (word-by-word),
+                is Resource.Success if (data != null && !data.isDeleted(videoId, LyricsProvider.SIMPLEMUSIC)) -> {
+                    // If SimpleMusic translated lyrics are RICH_SYNCED (word-by-word),
                     // convert to LINE_SYNCED, downvote, and fallback to AI translation
                     if (data.syncType == "RICH_SYNCED") {
-                        Logger.w(tag, "SimpMusic translated lyrics are RICH_SYNCED, downvoting and falling back to AI")
+                        Logger.w(tag, "SimpleMusic translated lyrics are RICH_SYNCED, downvoting and falling back to AI")
                         val simpMusicLyricsId = data.simpMusicLyrics?.id
                         if (!simpMusicLyricsId.isNullOrEmpty()) {
                             viewModelScope.launch {
@@ -2207,19 +2161,19 @@ class SharedViewModel(
                         // Fallback to AI translation
                         getAITranslationLyrics(videoId, lyrics)
                     } else {
-                        Logger.d(tag, "Get SimpMusic Translated Lyrics Success")
+                        Logger.d(tag, "Get SimpleMusic Translated Lyrics Success")
                         updateLyrics(
                             videoId,
                             0,
                             data,
                             true,
-                            LyricsProvider.SIMPMUSIC,
+                            LyricsProvider.SIMPLEMUSIC,
                         )
                     }
                 }
 
                 else -> {
-                    Logger.d(tag, "Get SimpMusic Translated Lyrics Error: ${response.message}")
+                    Logger.d(tag, "Get SimpleMusic Translated Lyrics Error: ${response.message}")
                     getAITranslationLyrics(
                         videoId,
                         lyrics,
@@ -2537,30 +2491,6 @@ class SharedViewModel(
         _downloadFileProgress.value = DownloadProgress.INIT
     }
 
-    /** An app open for an activity created after the first in this process; init counts the first. */
-    fun countAppOpen() {
-        viewModelScope.launch { dataStoreManager.openApp() }
-    }
-
-    fun onDoneReview(isDismissOnly: Boolean = true) {
-        viewModelScope.launch {
-            if (!isDismissOnly) {
-                dataStoreManager.doneOpenAppTime()
-            } else {
-                dataStoreManager.openApp()
-            }
-        }
-    }
-
-    fun onDoneRequestingShareLyrics(contributor: Pair<String, String>? = null) {
-        viewModelScope.launch {
-            dataStoreManager.setHelpBuildLyricsDatabase(true)
-            dataStoreManager.setContributorLyricsDatabase(
-                contributor,
-            )
-        }
-    }
-
     fun setBitmap(bitmap: ImageBitmap?) {
         _nowPlayingScreenData.update {
             it.copy(bitmap = bitmap)
@@ -2576,7 +2506,7 @@ class SharedViewModel(
     val lyricsVoteState: StateFlow<VoteData?> = _lyricsVoteState.asStateFlow()
 
     /**
-     * Vote for SimpMusic original lyrics (upvote or downvote)
+     * Vote for SimpleMusic original lyrics (upvote or downvote)
      * @param upvote true for upvote, false for downvote
      */
     fun voteLyrics(upvote: Boolean) {
@@ -2584,8 +2514,8 @@ class SharedViewModel(
         val lyricsProvider = lyricsData?.lyricsProvider
         val simpMusicLyricsId = lyricsData?.lyrics?.simpMusicLyrics?.id ?: return
 
-        if (lyricsProvider != LyricsProvider.SIMPMUSIC || simpMusicLyricsId.isEmpty()) {
-            Logger.w(tag, "Cannot vote: not a SimpMusic lyrics or missing ID")
+        if (lyricsProvider != LyricsProvider.SIMPLEMUSIC || simpMusicLyricsId.isEmpty()) {
+            Logger.w(tag, "Cannot vote: not a SimpleMusic lyrics or missing ID")
             return
         }
 
@@ -2602,7 +2532,7 @@ class SharedViewModel(
                 ).collectLatest { result ->
                     when (result) {
                         is Resource.Error -> {
-                            Logger.w(tag, "Vote SimpMusic Lyrics Error ${result.message}")
+                            Logger.w(tag, "Vote SimpleMusic Lyrics Error ${result.message}")
                             _lyricsVoteState.update {
                                 it?.copy(
                                     state = VoteState.Error(result.message ?: "Unknown error"),
@@ -2611,7 +2541,7 @@ class SharedViewModel(
                         }
 
                         is Resource.Success -> {
-                            Logger.d(tag, "Vote SimpMusic Lyrics Success")
+                            Logger.d(tag, "Vote SimpleMusic Lyrics Success")
                             _lyricsVoteState.update {
                                 it?.copy(
                                     state = VoteState.Success(upvote),
@@ -2631,7 +2561,7 @@ class SharedViewModel(
     }
 
     /**
-     * Vote for SimpMusic translated lyrics (upvote or downvote)
+     * Vote for SimpleMusic translated lyrics (upvote or downvote)
      * @param upvote true for upvote, false for downvote
      */
     fun voteTranslatedLyrics(upvote: Boolean) {
@@ -2639,8 +2569,8 @@ class SharedViewModel(
         val lyricsProvider = translatedLyrics?.second
         val simpMusicLyricsId = translatedLyrics?.first?.simpMusicLyrics?.id ?: return
 
-        if (lyricsProvider != LyricsProvider.SIMPMUSIC || simpMusicLyricsId.isEmpty()) {
-            Logger.w(tag, "Cannot vote: not a SimpMusic translated lyrics or missing ID")
+        if (lyricsProvider != LyricsProvider.SIMPLEMUSIC || simpMusicLyricsId.isEmpty()) {
+            Logger.w(tag, "Cannot vote: not a SimpleMusic translated lyrics or missing ID")
             return
         }
 
@@ -2657,7 +2587,7 @@ class SharedViewModel(
                 ).collectLatest { result ->
                     when (result) {
                         is Resource.Error -> {
-                            Logger.w(tag, "Vote SimpMusic Translated Lyrics Error ${result.message}")
+                            Logger.w(tag, "Vote SimpleMusic Translated Lyrics Error ${result.message}")
                             _translatedVoteState.update {
                                 it?.copy(
                                     state = VoteState.Error(result.message ?: "Unknown error"),
@@ -2666,7 +2596,7 @@ class SharedViewModel(
                         }
 
                         is Resource.Success -> {
-                            Logger.d(tag, "Vote SimpMusic Translated Lyrics Success")
+                            Logger.d(tag, "Vote SimpleMusic Translated Lyrics Success")
                             _translatedVoteState.update {
                                 it?.copy(
                                     state = VoteState.Success(upvote),
@@ -2689,6 +2619,11 @@ class SharedViewModel(
     fun isUserLoggedInFlow(): Flow<Boolean> = dataStoreManager.cookie.map { it.isNotEmpty() }
 
     fun isCombineFavoriteAndYTLiked(): Boolean = runBlocking { dataStoreManager.combineLocalAndYouTubeLiked.first() == TRUE }
+
+    // A restored track can reach the lyrics observer inline on Main.immediate.
+    init {
+        startObservers()
+    }
 }
 
 sealed class UIEvent {
@@ -2727,7 +2662,7 @@ sealed class UIEvent {
 }
 
 enum class LyricsProvider {
-    SIMPMUSIC,
+    SIMPLEMUSIC,
     YOUTUBE,
     SPOTIFY,
     LRCLIB,
@@ -2742,7 +2677,7 @@ enum class LyricsProvider {
 val LyricsSource.provider: LyricsProvider
     get() =
         when (this) {
-            LyricsSource.SIMPMUSIC -> LyricsProvider.SIMPMUSIC
+            LyricsSource.SIMPLEMUSIC -> LyricsProvider.SIMPLEMUSIC
             LyricsSource.SPOTIFY -> LyricsProvider.SPOTIFY
             LyricsSource.LRCLIB -> LyricsProvider.LRCLIB
             LyricsSource.BETTER_LYRICS -> LyricsProvider.BETTER_LYRICS

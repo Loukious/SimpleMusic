@@ -41,7 +41,7 @@ import simpmusic.composeapp.generated.resources.recognize_history_empty
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The songs recognized before, newest first. A tap looks one up, the way "Find in SimpMusic" does. */
+/** The songs recognized before, newest first. A tap looks one up, the way "Find in SimpleMusic" does. */
 @Composable
 fun RecognitionHistoryList(
     songs: List<RecognizedSong>,

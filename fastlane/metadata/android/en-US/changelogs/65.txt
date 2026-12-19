@@ -1,5 +1,5 @@
 New:
-- SimpMusic on iPhone
+- SimpleMusic on iPhone
 - ListenBrainz scrobbling, Android Auto voice requests
 - Import Spotify and Apple Music playlists
 - Free lyrics translation with Kilo, listening calendar

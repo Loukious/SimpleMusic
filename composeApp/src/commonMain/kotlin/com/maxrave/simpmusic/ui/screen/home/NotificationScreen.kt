@@ -32,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -62,6 +63,7 @@ import coil3.request.crossfade
 import com.maxrave.domain.data.entities.NotificationEntity
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
+import com.maxrave.simpmusic.expect.ui.rememberNotificationSettingsAction
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.formatTimeAgo
 import com.maxrave.simpmusic.extension.mouseDragScroll
@@ -90,6 +92,7 @@ import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.new_release
 import simpmusic.composeapp.generated.resources.no_notification
 import simpmusic.composeapp.generated.resources.notification
+import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.singles
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,6 +102,7 @@ fun NotificationScreen(
     viewModel: NotificationViewModel = koinViewModel(),
 ) {
     val listNotification by viewModel.listNotification.collectAsStateWithLifecycle()
+    val openNotificationSettings = rememberNotificationSettingsAction()
     val listState = rememberLazyListState()
     val density = LocalDensity.current
     val hazeState = rememberHazeState()
@@ -209,6 +213,13 @@ fun NotificationScreen(
                         tint = MaterialTheme.colorScheme.onSurface,
                     ) {
                         navController.navigateUp()
+                    }
+                },
+                actions = {
+                    if (openNotificationSettings != null) {
+                        TextButton(onClick = openNotificationSettings) {
+                            Text(stringResource(Res.string.settings))
+                        }
                     }
                 },
                 // Transparent, or the default surface container paints an opaque strip over the
