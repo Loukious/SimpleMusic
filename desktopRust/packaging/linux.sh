@@ -9,12 +9,12 @@ fail() { printf 'Packaging stopped: %s\n' "$1" >&2; exit 1; }
 stage=$1 sysroot=$2 runtime=$3 version=$4 out=$5
 root=$(cd "$(dirname "$0")/../.." && pwd)
 
-app=$stage/SimpMusic.AppDir
+app=$stage/SimpleMusic.AppDir
 mkdir -p "$app/lib"
-install -m 755 "$stage/simpmusic" "$app/simpmusic"
-install -m 644 "$root/composeApp/icon/circle_app_icon.png" "$app/simpmusic.png"
+install -m 755 "$stage/simplemusic" "$app/simplemusic"
+install -m 644 "$root/composeApp/icon/circle_app_icon.png" "$app/simplemusic.png"
 # Where file managers look for the icon of the file itself.
-ln -s simpmusic.png "$app/.DirIcon"
+ln -s simplemusic.png "$app/.DirIcon"
 # server/runtime.rs looks for it beside the binary.
 mv "$stage/companion" "$app/companion"
 mv "$stage/licenses" "$app/licenses"
@@ -36,20 +36,20 @@ take() {
     take "$app/lib/$name"
   done < <(objdump -p "$1" | sed -n 's/^ *NEEDED *//p')
 }
-take "$app/simpmusic"
-[ "$(objdump -p "$app/simpmusic" | grep -c 'RPATH *$ORIGIN/lib')" = 1 ] || fail 'the binary does not look into its own lib folder'
+take "$app/simplemusic"
+[ "$(objdump -p "$app/simplemusic" | grep -c 'RPATH *$ORIGIN/lib')" = 1 ] || fail 'the binary does not look into its own lib folder'
 
-cat > "$app/simpmusic.desktop" <<DESKTOP
+cat > "$app/simplemusic.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=SimpMusic
-Comment=SimpMusic v$version - FOSS YouTube Music Client
-Exec=simpmusic %u
-Icon=simpmusic
+Name=SimpleMusic
+Comment=SimpleMusic v$version - FOSS YouTube Music Client
+Exec=simplemusic %u
+Icon=simplemusic
 Terminal=false
 Categories=Audio;AudioVideo;
-StartupWMClass=SimpMusic
+StartupWMClass=SimpleMusic
 MimeType=x-scheme-handler/simpmusic;x-scheme-handler/wordbyword;
 DESKTOP
 
@@ -62,16 +62,16 @@ HERE=${SELF%/*}
 
 # The icon and the entry in the user's own folders: that is what opens the app's links and names it in the dock.
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
-if [ ! -f "$ICON_DIR/simpmusic.png" ] || [ "$HERE/simpmusic.png" -nt "$ICON_DIR/simpmusic.png" ]; then
+if [ ! -f "$ICON_DIR/simplemusic.png" ] || [ "$HERE/simplemusic.png" -nt "$ICON_DIR/simplemusic.png" ]; then
     mkdir -p "$ICON_DIR"
-    cp "$HERE/simpmusic.png" "$ICON_DIR/simpmusic.png"
+    cp "$HERE/simplemusic.png" "$ICON_DIR/simplemusic.png"
     gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 fi
 DESKTOP_DIR="$HOME/.local/share/applications"
-ENTRY=com-maxrave-simpmusic-MainKt.desktop
+ENTRY=com-maxrave-simplemusic-MainKt.desktop
 mkdir -p "$DESKTOP_DIR"
 {
-    grep -v '^Exec=' "$HERE/simpmusic.desktop"
+    grep -v '^Exec=' "$HERE/simplemusic.desktop"
     printf 'Exec="%s" %%u\n' "${APPIMAGE:-$SELF}"
 } > "$DESKTOP_DIR/$ENTRY"
 update-desktop-database "$DESKTOP_DIR" 2>/dev/null || true
@@ -84,7 +84,7 @@ export MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=1
 # Wayland lets no window hide and come back. Through XWayland it does, as for the Compose app.
 if [ -n "$DISPLAY" ]; then unset WAYLAND_DISPLAY; fi
 
-exec "$HERE/simpmusic" "$@"
+exec "$HERE/simplemusic" "$@"
 APPRUN
 chmod 755 "$app/AppRun"
 

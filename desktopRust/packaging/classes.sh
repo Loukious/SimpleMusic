@@ -6,5 +6,5 @@ set -euo pipefail
 [ "$(uname -sm)" = 'Darwin arm64' ] || exit 0
 
 archive=$1/lib/server/classes.jsa
-"$1/bin/SimpMusic Server" -Xshare:dump -XX:SharedBaseAddress=0x8000000000 "-XX:SharedArchiveFile=$archive.new" >/dev/null
+"$1/bin/SimpleMusic Server" -Xshare:dump -XX:SharedBaseAddress=0x8000000000 "-XX:SharedArchiveFile=$archive.new" >/dev/null
 mv -f "$archive.new" "$archive"

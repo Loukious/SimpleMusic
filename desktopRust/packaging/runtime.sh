@@ -32,13 +32,13 @@ modules=$modules,jdk.crypto.ec,jdk.dynalink,jdk.net,jdk.security.auth,jdk.unsupp
 if [ -f "$out/bin/javaw.exe" ]; then
   # java.exe brings a console process along, javaw.exe is the same without one. Windows also shows what is written into
   # the file.
-  mv "$out/bin/javaw.exe" "$out/bin/SimpMusic Server.exe"
-  "$here/cross/server-name" "$out/bin/SimpMusic Server.exe" "$here/../../composeApp/icon/circle_app_icon.ico" ||
+  mv "$out/bin/javaw.exe" "$out/bin/SimpleMusic Server.exe"
+  "$here/cross/server-name" "$out/bin/SimpleMusic Server.exe" "$here/../../composeApp/icon/circle_app_icon.ico" ||
     fail 'the server could not be given its name'
 else
-  mv "$out/bin/java" "$out/bin/SimpMusic Server"
+  mv "$out/bin/java" "$out/bin/SimpleMusic Server"
 fi
 # The JDK's maker signs these two so that they load nothing somebody else has signed. Conveyor signs all of it anew and
 # leaves them that, after which Java would refuse its own libraries.
-[ ! -f "$out/lib/libjli.dylib" ] || codesign --force --sign - "$out/bin/SimpMusic Server" "$out/lib/jspawnhelper" ||
+[ ! -f "$out/lib/libjli.dylib" ] || codesign --force --sign - "$out/bin/SimpleMusic Server" "$out/lib/jspawnhelper" ||
   fail 'the runtime could not be signed'

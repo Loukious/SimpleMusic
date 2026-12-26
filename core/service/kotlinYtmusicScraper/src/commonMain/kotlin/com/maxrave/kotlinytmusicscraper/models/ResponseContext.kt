@@ -1,0 +1,55 @@
+/*
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
+ * Copyright (C) 2023-present maxrave-dev and contributors
+ *
+ * Licensed under the GNU General Public License v3.0 with additional terms
+ * under section 7 (see the LICENSE file). In short:
+ * - Do not use this code in closed-source or non-GPL software. Any software
+ *   that includes it and is distributed must be released, with its full
+ *   source code, under the GPL v3.
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
+ *   in the app's About or Credits screen.
+ * - Give modified versions a different name, application ID and icon, and do
+ *   not use the SimpleMusic name or logo.
+ * - Do not use this code to train, fine-tune or evaluate AI models.
+ *
+ * Violations will be reported, including DMCA takedown notices to the
+ * hosting service or app store.
+ */
+
+package com.maxrave.kotlinytmusicscraper.models
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class ResponseContext(
+    val visitorData: String? = null,
+    val serviceTrackingParams: List<ServiceTrackingParam>?,
+    val mainAppWebResponseContext: MainAppWebResponseContext? = null,
+    val webResponseContextExtensionData: WebResponseContextExtensionData? = null,
+) {
+    @Serializable
+    data class WebResponseContextExtensionData(
+        val ytConfigData: YtConfigData? = null,
+    ) {
+        @Serializable
+        data class YtConfigData(
+            val visitorData: String? = null,
+        )
+    }
+    @Serializable
+    data class MainAppWebResponseContext(
+        val datasyncId: String? = null,
+    )
+    @Serializable
+    data class ServiceTrackingParam(
+        val params: List<Param>,
+        val service: String,
+    ) {
+        @Serializable
+        data class Param(
+            val key: String,
+            val value: String,
+        )
+    }
+}

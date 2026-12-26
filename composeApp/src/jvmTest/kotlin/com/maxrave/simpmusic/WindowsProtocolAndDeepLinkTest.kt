@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -49,10 +49,10 @@ class WindowsProtocolAndDeepLinkTest {
     fun msixWindowsAppsPathSkipsRegistrationAndFlagsStaleHkcuForCleanup() {
         val msixPaths =
             listOf(
-                """C:\Program Files\WindowsApps\com.maxrave.simpmusic_2.6.0.0_x64__abc123\SimpMusic.exe""",
-                """C:\Program Files\WindowsApps\com.maxrave.simpmusic_2.6.0.0_x64__abc123\simpmusic.exe""",
-                "C:/Program Files/WindowsApps/com.maxrave.simpmusic_2.6.0.0_x64__abc123/SimpMusic.exe",
-                "\"C:/Program Files/WindowsApps/com.maxrave.simpmusic_2.6.0.0_x64__abc123/simpmusic.exe\"",
+                """C:\Program Files\WindowsApps\com.maxrave.simpmusic_2.6.0.0_x64__abc123\SimpleMusic.exe""",
+                """C:\Program Files\WindowsApps\com.maxrave.simpmusic_2.6.0.0_x64__abc123\simplemusic.exe""",
+                "C:/Program Files/WindowsApps/com.maxrave.simpmusic_2.6.0.0_x64__abc123/SimpleMusic.exe",
+                "\"C:/Program Files/WindowsApps/com.maxrave.simpmusic_2.6.0.0_x64__abc123/simplemusic.exe\"",
             )
 
         msixPaths.forEach { path ->
@@ -73,7 +73,7 @@ class WindowsProtocolAndDeepLinkTest {
 
     @Test
     fun devBuildAndJavaExeSkipRegistration() {
-        val standaloneExe = """C:\Users\Alice\AppData\Local\Programs\SimpMusic\SimpMusic.exe"""
+        val standaloneExe = """C:\Users\Alice\AppData\Local\Programs\SimpleMusic\SimpleMusic.exe"""
         assertEquals(
             ProtocolRegistrationDecision.SKIP_DEV_OR_JAVA,
             WindowsProtocolRegistrar.decideRegistration(standaloneExe, isDevBuild = true),
@@ -104,8 +104,8 @@ class WindowsProtocolAndDeepLinkTest {
     fun standaloneInstallerPathRegistersNormally() {
         val standalonePaths =
             listOf(
-                """C:\Users\Alice\AppData\Local\Programs\SimpMusic\SimpMusic.exe""",
-                """C:\Users\Alice\AppData\Local\Programs\SimpMusic\simpmusic.exe""",
+                """C:\Users\Alice\AppData\Local\Programs\SimpleMusic\SimpleMusic.exe""",
+                """C:\Users\Alice\AppData\Local\Programs\SimpleMusic\simplemusic.exe""",
             )
 
         standalonePaths.forEach { path ->
@@ -123,8 +123,8 @@ class WindowsProtocolAndDeepLinkTest {
 
     @Test
     fun restoreRequestCarriesDiscordAndLastfmCallbacks() {
-        val dir = createTempDirectory("simpmusic-deeplink-test").toFile().also { tempDir = it }
-        val restoreRequest = File(dir, "simpmusic.restore_request").toPath()
+        val dir = createTempDirectory("simplemusic-deeplink-test").toFile().also { tempDir = it }
+        val restoreRequest = File(dir, "simplemusic.restore_request").toPath()
 
         val delivered = mutableListOf<GenericIntent>()
         DesktopDeepLinkHandler.listener = { intent -> delivered.add(intent) }

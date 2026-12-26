@@ -1,19 +1,19 @@
 [package]
-name = "simpmusic-desktop-rust"
+name = "simplemusic-desktop-rust"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
-default-run = "simpmusic-desktop-rust"
+default-run = "simplemusic-desktop-rust"
 
 [lib]
 name = "simpmusic_desktop"
 
 [[bin]]
-name = "simpmusic-desktop-rust"
+name = "simplemusic-desktop-rust"
 path = "src/main.rs"
 
 [[bin]]
-name = "simpmusic-gallery"
+name = "simplemusic-gallery"
 path = "src/bin/gallery.rs"
 required-features = ["capture"]
 

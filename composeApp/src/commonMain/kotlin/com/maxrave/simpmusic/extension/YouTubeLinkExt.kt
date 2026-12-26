@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -24,7 +24,7 @@ import com.eygraber.uri.Uri
 private const val APP_SCHEME = "simpmusic"
 
 /**
- * Turn a pasted YouTube link into the `simpmusic://` deep link that already drives the app.
+ * Turn a pasted YouTube link into the `simplemusic://` deep link that already drives the app.
  *
  * Deliberately a *translation* rather than a second link handler: `App.kt` already knows what to do
  * with `watch` / `playlist` / `channel` — including that a `OLAK5uy_` list is an album and that a

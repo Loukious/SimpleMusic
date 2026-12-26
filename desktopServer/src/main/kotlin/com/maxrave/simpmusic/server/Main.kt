@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -153,7 +153,7 @@ fun main() {
         System.setProperty("jdk.net.unixdomain.tmpdir", getHomeFolderPath(listOf(".simpmusic")))
     }
     // Lines are read while a request waits, never on a UI thread (PlatformRomanizer.jvm.kt).
-    System.setProperty("simpmusic.japanese-dictionary-may-leave", "true")
+    System.setProperty("simplemusic.japanese-dictionary-may-leave", "true")
     // Share the Compose Desktop lock because both processes open ~/.simpmusic.
     SingleInstanceManager.configuration = SingleInstanceManager.Configuration(lockIdentifier = "com.maxrave.simpmusic.MainKt")
     val link = System.getenv("SIMPMUSIC_LINK")
@@ -183,7 +183,7 @@ fun main() {
             applicationId = "com.maxrave.simpmusic",
             versionName = Class.forName(MAIN_CLASS).getPackage().implementationVersion ?: "dev",
             platform = "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
-            isDevBuild = System.getProperty("simpmusic.dev") == "true",
+            isDevBuild = System.getProperty("simplemusic.dev") == "true",
         )
     val notifications = AppNotifications()
     // The app gets its frames through a file they share (VideoFrames.kt).

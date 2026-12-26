@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Portions adapted from Metrolist (https://github.com/MetrolistGroup/Metrolist), GPL-3.0.
  *   Their copyright stays with the original authors.
  * Modifications Copyright (C) 2023-present maxrave-dev and contributors
@@ -9,10 +9,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -139,7 +139,7 @@ internal object SongRecognizer {
      * pass only once the microphone is allowed.
      */
     private suspend fun record(): ShortArray {
-        val path = NSTemporaryDirectory() + "simpmusic-recognition.wav"
+        val path = NSTemporaryDirectory() + "simplemusic-recognition.wav"
         val session = AVAudioSession.sharedInstance()
         session.setCategory(AVAudioSessionCategoryPlayAndRecord, AVAudioSessionCategoryOptionDefaultToSpeaker or AVAudioSessionCategoryOptionAllowBluetoothA2DP, null)
         session.setActive(true, null)

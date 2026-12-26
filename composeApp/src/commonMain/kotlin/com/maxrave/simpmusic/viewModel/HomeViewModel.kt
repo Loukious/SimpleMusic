@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -100,10 +100,6 @@ class HomeViewModel(
     private var _params: MutableStateFlow<String?> = MutableStateFlow(null)
     val params: StateFlow<String?> = _params
 
-    // For showing alert that should log in to YouTube
-    private val _showLogInAlert: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val showLogInAlert: StateFlow<Boolean> = _showLogInAlert
-
     val dataSyncId =
         dataStoreManager
             .dataSyncId
@@ -125,13 +121,6 @@ class HomeViewModel(
     }
 
     init {
-        if (runBlocking { dataStoreManager.cookie.first() }.isEmpty() &&
-            runBlocking {
-                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
-            }
-        ) {
-            _showLogInAlert.update { true }
-        }
         homeJob = Job()
         viewModelScope.launch {
             dataStoreManager.getString(NetworkPrefs.OFFLINE_ONLY).map { it == TRUE }.distinctUntilChanged().collect { on ->
@@ -223,15 +212,6 @@ class HomeViewModel(
             job4.join()
             job5.join()
             job6.join()
-        }
-    }
-
-    fun doneShowLogInAlert(neverShowAgain: Boolean = false) {
-        viewModelScope.launch {
-            _showLogInAlert.update { false }
-            if (neverShowAgain) {
-                dataStoreManager.setShouldShowLogInRequiredAlert(false)
-            }
         }
     }
 

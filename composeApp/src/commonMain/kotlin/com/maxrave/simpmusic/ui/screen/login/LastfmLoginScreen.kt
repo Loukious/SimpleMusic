@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -87,10 +87,10 @@ import simpmusic.composeapp.generated.resources.scrobbling_info
 private val CONTENT_MAX_WIDTH = 420.dp
 
 /**
- * Last.fm's desktop auth flow, which is what SimpMusic uses on every platform.
+ * Last.fm's desktop auth flow, which is what SimpleMusic uses on every platform.
  *
  * There is no WebView here on purpose — unlike the Discord and Spotify screens, this never sees the
- * user's password. SimpMusic asks Last.fm for a request token, sends the user to Last.fm's own page
+ * user's password. SimpleMusic asks Last.fm for a request token, sends the user to Last.fm's own page
  * in their browser, and trades the approved token for a session key when they come back.
  *
  * @param token supplied when the user returns through the `wordbyword://lastfm-auth` callback; the

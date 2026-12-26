@@ -1,12 +1,12 @@
-# SimpMusic Desktop (Rust)
+# SimpleMusic Desktop (Rust)
 
 The Desktop UI in Rust (GPUI), talking to the headless Kotlin server in `desktopServer/`.
 
 - Run: `desktopRust/run.sh` (options are listed at the top of the script). It works on a copy of your data in `~/Library/SimpMusicRustTest` (`~/.local/share/SimpMusicRustTest` on Linux). A machine without a `prebuilt/` binary builds the app, so it needs Rust from rustup.rs; on Linux the script names the packages that are missing.
-- Quit the installed SimpMusic first: only one of the two can run at a time.
+- Quit the installed SimpleMusic first: only one of the two can run at a time.
 - Closing the window hides it and music goes on; the tray (or menu bar) icon, the Dock and a second start bring it back. Quit from the tray icon, or with ⌘Q.
 - `SIMPMUSIC_MPV`, `SIMPMUSIC_SERVER_LIB` and `JAVA_HOME` override what the script finds. Put your own cargo paths in `desktopRust/toolchain.local.sh` (not committed).
-- Run the standalone design-system gallery with `desktopRust/run.sh --gallery`. It uses no server, Java, or app data. It uses a current `prebuilt/simpmusic-gallery` if present; otherwise it builds the capture target using the toolchain pinned in `desktopRust/`.
+- Run the standalone design-system gallery with `desktopRust/run.sh --gallery`. It uses no server, Java, or app data. It uses a current `prebuilt/simplemusic-gallery` if present; otherwise it builds the capture target using the toolchain pinned in `desktopRust/`.
 - Capture every gallery page in Dark, Light and AMOLED without opening a window: `desktopRust/run.sh --gallery --shots /path/to/gallery`. Captures are PNGs at 2×.
 - Run the off-screen rendering tests from `desktopRust/`: `cargo test --features capture --test rendering -- --ignored`. If you use `toolchain.local.sh`, source it first so the test images go under `$CARGO_TARGET_DIR/ui`.
 - Regenerate or check the Compose icon assets with `python3 tools/gen_icons.py` or `python3 tools/gen_icons.py --check`, respectively. Compose XML strings and plural templates are read at build time; they are not maintained separately.

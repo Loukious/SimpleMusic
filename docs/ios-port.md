@@ -11,16 +11,16 @@ Initialize `core` with `git submodule update --init --recursive` on a fresh clon
 
 ```sh
 python3 scripts/build-ios-framework.py
-xcodebuild -project iosApp/SimpMusic.xcodeproj -scheme SimpMusic \
+xcodebuild -project iosApp/SimpleMusic.xcodeproj -scheme SimpleMusic \
   -configuration Debug -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath /tmp/SimpMusicIosBuild \
   SKIP_KOTLIN_BUILD=YES CODE_SIGNING_ALLOWED=NO build
-xcrun simctl install booted /tmp/SimpMusicIosBuild/Build/Products/Debug-iphonesimulator/SimpMusic.app
+xcrun simctl install booted /tmp/SimpMusicIosBuild/Build/Products/Debug-iphonesimulator/SimpleMusic.app
 xcrun simctl launch booted com.maxrave.simpmusic
 ```
 
-Alternatively open `iosApp/SimpMusic.xcodeproj` and run the shared `SimpMusic`
+Alternatively open `iosApp/SimpleMusic.xcodeproj` and run the shared `SimpleMusic`
 scheme. Its build phase builds the appropriate Kotlin framework and copies the
 Compose resources. `SKIP_KOTLIN_BUILD=YES` is for a framework already built for
 the matching configuration and platform. Device builds need a signing team;
@@ -113,14 +113,14 @@ python3 scripts/verify-ios-playback.py --device SIMULATOR_UDID
 It generates a quiet local WAV in the app's sandbox, drives the actual AVPlayer,
 prints a PASS/FAIL report, and leaves normal launches unaffected. `--url` accepts
 an optional remote audio URL. The report lives at
-`Documents/SimpMusic/ios-playback-smoke.txt` inside that simulator app container.
+`Documents/SimpleMusic/ios-playback-smoke.txt` inside that simulator app container.
 The backup/restore round trip, Photos permission flow, video-mode visuals, and
 physical-device audio interruptions have not received end-to-end validation.
 
 ## Unsigned device archive (2026-11-14)
 
 An arm64 Release archive passed Xcode archiving and was packaged as
-`output/SimpMusic-ios-arm64-unsigned-4e36a279.ipa` (31,010,209 bytes).
+`output/SimpleMusic-ios-arm64-unsigned-4e36a279.ipa` (31,010,209 bytes).
 The package was checked for the iOS device Mach-O platform, arm64 architecture,
 ZIP integrity, and bundled Compose resources. Its adjacent JSON records source
 commits and SHA-256. The minimum deployment target is iOS 16.
@@ -136,7 +136,7 @@ successfully linked with a temporary 12 GB heap (about 13 minutes):
 JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' \
   python3 scripts/build-ios-framework.py :iosFramework:linkReleaseFrameworkIosArm64 \
   '-Dorg.gradle.jvmargs=-Xmx12g -XX:+UseG1GC' --max-workers=2
-xcodebuild -project iosApp/SimpMusic.xcodeproj -scheme SimpMusic \
+xcodebuild -project iosApp/SimpleMusic.xcodeproj -scheme SimpleMusic \
   -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
   -archivePath /tmp/SimpMusicDevice.xcarchive \
   -derivedDataPath /tmp/SimpMusicDeviceBuild \
@@ -144,5 +144,5 @@ xcodebuild -project iosApp/SimpMusic.xcodeproj -scheme SimpMusic \
 ```
 
 The repository's default heap configuration is unchanged. Package the archived
-application under `Payload/SimpMusic.app` in a ZIP with an `.ipa` extension;
+application under `Payload/SimpleMusic.app` in a ZIP with an `.ipa` extension;
 do not use the simulator application for device packaging.

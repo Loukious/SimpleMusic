@@ -179,21 +179,21 @@ print(next(os.path.dirname(p["manifest_path"]) for p in json.load(sys.stdin)["pa
 
 # The folders of this machine, and what the program calls them instead.
 places=("$HOME" "${CARGO_HOME:-$HOME/.cargo}" "$rust" "$CARGO_TARGET_DIR" "$root")
-names=(home cargo rust target simpmusic)
+names=(home cargo rust target simplemusic)
 
 # compile TRIPLE FLAGS...: cargo's build of the app, in $binary.
 compile() {
   local triple=$1 place
   shift
   local flags=("$@")
-  binary=$CARGO_TARGET_DIR/$triple/release/simpmusic-desktop-rust
+  binary=$CARGO_TARGET_DIR/$triple/release/simplemusic-desktop-rust
   rustup target list --installed | grep -qx "$triple" || [ -d "$rust/lib/rustlib/$triple" ] ||
     rustup target add "$triple" || fail "Rust cannot build for $triple"
   # No path of this machine goes into the binary. The last one that fits wins, so the home folder comes first.
   for place in "${!places[@]}"; do flags+=("--remap-path-prefix=${places[$place]}=${names[$place]}"); done
   # Separated the one way that leaves spaces in a path alone.
   CARGO_ENCODED_RUSTFLAGS=$(IFS=$'\x1f'; printf '%s' "${flags[*]}") \
-    cargo build --release --locked --target "$triple" --bin simpmusic-desktop-rust || fail "cargo could not build for $triple"
+    cargo build --release --locked --target "$triple" --bin simplemusic-desktop-rust || fail "cargo could not build for $triple"
   [ "$triple" != x86_64-pc-windows-msvc ] || binary=$binary.exe
   for place in "${places[@]}"; do
     if LC_ALL=C grep -aqF -- "$place" "$binary"; then fail "$binary names $place"; fi
@@ -214,7 +214,7 @@ for slice in $slices; do
       triple=aarch64-apple-darwin
       [ $slice = macos-arm64 ] || triple=x86_64-apple-darwin
       compile $triple -Clink-arg=-Wl,-headerpad,0xFF
-      cp "$binary" "$binaries/SimpMusic"
+      cp "$binary" "$binaries/SimpleMusic"
       ;;
     linux-x64)
       prepare_linux
@@ -224,7 +224,7 @@ for slice in $slices; do
       # what those libraries need in turn as well.
       PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG=$bin/linux-pkg-config \
         compile x86_64-unknown-linux-gnu '-Clink-arg=-Wl,-rpath,$ORIGIN/lib' -Clink-arg=-Wl,--disable-new-dtags
-      cp "$binary" "$binaries/simpmusic"
+      cp "$binary" "$binaries/simplemusic"
       ;;
     windows-x64)
       prepare_windows
@@ -238,7 +238,7 @@ for slice in $slices; do
         compile x86_64-pc-windows-msvc -Ctarget-feature=+crt-static "-Clink-arg=$bin/icon.res" \
         "-Clink-arg=/libpath:$sdk/crt/lib/x86_64" "-Clink-arg=/libpath:$sdk/sdk/lib/um/x86_64" \
         "-Clink-arg=/libpath:$sdk/sdk/lib/ucrt/x86_64"
-      cp "$binary" "$binaries/SimpMusic.exe"
+      cp "$binary" "$binaries/SimpleMusic.exe"
       # The names of the functions a crash report lists are in a file of their own.
       cp "${binary%/*}/simpmusic_desktop_rust.pdb" "$binaries/"
       # It also says how the linker was started. Written over in the same length, since it finds its parts by where they are.
@@ -258,7 +258,7 @@ for slice in $slices; do
     grep -qE "^MODULES=\"(.* )?$module[ \"]" "$companion/runtime/release" ||
       fail "the server needs the Java module $module now: add it to runtime.sh"
   done
-  cp "$root/LICENSE" "$resources/licenses/SimpMusic-GPL-3.0.txt"
+  cp "$root/LICENSE" "$resources/licenses/SimpleMusic-GPL-3.0.txt"
   # GPUI's two are those of the revision in Cargo.toml.
   cp "$packaging/licenses/"*.txt "$resources/licenses/"
   # The other two do not start here.
@@ -269,8 +269,8 @@ if wanted linux-x64; then
   step 'Making the AppImage'
   fetch https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
     2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d "$tools/appimage-runtime"
-  "$packaging/linux.sh" "$SIMPMUSIC_STAGE/linux-x64" "$sysroot" "$tools/appimage-runtime" "$version" "$work/SimpMusic-x86_64.AppImage"
-  finished "$work/SimpMusic-x86_64.AppImage"
+  "$packaging/linux.sh" "$SIMPMUSIC_STAGE/linux-x64" "$sysroot" "$tools/appimage-runtime" "$version" "$work/SimpleMusic-x86_64.AppImage"
+  finished "$work/SimpleMusic-x86_64.AppImage"
 fi
 
 machines=$(printf '%s\n' $slices | sed -n 's/^windows-x64$/windows.amd64/p; s/^macos-x64$/mac.amd64/p; s/^macos-arm64$/mac.aarch64/p')
@@ -303,9 +303,9 @@ if wanted windows-x64; then
   # install.bat trusts the certificate and puts the .msix on without the network. Conveyor's own installer asks GitHub
   # Releases for the package, where that of a build not released yet is not to be found.
   mkdir "$work/windows"
-  cp "$root/scripts/windows/install.bat" "$work/site/simpmusic.crt" "$work/site/"simpmusic-*.x64.msix "$work/windows/"
-  (cd "$work/windows" && zip -q -0 "$work/SimpMusic-Windows-installer.zip" ./*)
-  finished "$work/SimpMusic-Windows-installer.zip"
+  cp "$root/scripts/windows/install.bat" "$work/site/simplemusic.crt" "$work/site/"simplemusic-*.x64.msix "$work/windows/"
+  (cd "$work/windows" && zip -q -0 "$work/SimpleMusic-Windows-installer.zip" ./*)
+  finished "$work/SimpleMusic-Windows-installer.zip"
 fi
 
 if wanted macos-arm64 || wanted macos-x64; then
@@ -319,10 +319,10 @@ if wanted macos-arm64 || wanted macos-x64; then
     done
     return 1
   }
-  for zip in "$work/site/"simpmusic-*-mac-*.zip; do
+  for zip in "$work/site/"simplemusic-*-mac-*.zip; do
     arch=${zip##*-mac-}
     arch=${arch%.zip}
-    folder=$work/$arch image=$work/SimpMusic-$version-mac-$arch.dmg
+    folder=$work/$arch image=$work/SimpleMusic-$version-mac-$arch.dmg
     mkdir -p "$folder/.background" "$disk"
     ditto -xk "$zip" "$folder"
     ln -s /Applications "$folder/Applications"
@@ -332,7 +332,7 @@ if wanted macos-arm64 || wanted macos-x64; then
     sips -z 800 1400 "$root/composeApp/icon/dmg-background.png" --out "$folder/.background/dmg-bg-1400x800.png" >/dev/null
     cp "$root/composeApp/icon/circle_app_icon.icns" "$folder/.VolumeIcon.icns"
     chflags hidden "$folder/.DS_Store" "$folder/.VolumeIcon.icns"
-    again hdiutil create -quiet -ov -volname SimpMusic -srcfolder "$folder" -fs HFS+ -format UDRW "$work/open.dmg" ||
+    again hdiutil create -quiet -ov -volname SimpleMusic -srcfolder "$folder" -fs HFS+ -format UDRW "$work/open.dmg" ||
       fail 'hdiutil made no disk'
     # That the disk has an icon of its own can only be said on the disk.
     again hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$disk" "$work/open.dmg" || fail 'the disk does not open'

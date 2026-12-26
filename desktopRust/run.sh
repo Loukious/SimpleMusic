@@ -1,6 +1,6 @@
 #!/bin/bash
-# Runs the Rust Desktop app on a COPY of your SimpMusic data, never on ~/.simpmusic itself:
-# the server may upgrade the database, and an older installed SimpMusic could not open it afterwards.
+# Runs the Rust Desktop app on a COPY of your SimpleMusic data, never on ~/.simplemusic itself:
+# the server may upgrade the database, and an older installed SimpleMusic could not open it afterwards.
 #
 #   desktopRust/run.sh            build the Kotlin server if it changed, then run
 #   desktopRust/run.sh --fresh    start over from a new copy of your data
@@ -34,12 +34,12 @@ need_cargo() {
 
 run_gallery() (
   cd desktopRust
-  gallery=prebuilt/simpmusic-gallery
+  gallery=prebuilt/simplemusic-gallery
   if [ $prebuilt = yes ] && [ -x "$gallery" ] && [ -z "$(find src build.rs Cargo.toml Cargo.lock assets ../composeApp/src/commonMain/composeResources -type f -newer "$gallery" -print -quit)" ]; then
     exec "$gallery" "$@"
   fi
   need_cargo
-  exec cargo run --locked --features capture --bin simpmusic-gallery -- "$@"
+  exec cargo run --locked --features capture --bin simplemusic-gallery -- "$@"
 )
 
 case "${1:-}" in
@@ -72,19 +72,19 @@ for arg in "$@"; do
   esac
 done
 
-# Closing its window only hides SimpMusic in the menu bar or tray; it still holds the data and the lock.
-if pgrep -xi simpmusic >/dev/null || pgrep -f 'com\.maxrave\.simpmusic\.MainKt' >/dev/null; then
-  echo "SimpMusic is still running. Quit it from its menu bar or tray icon, then run this again." >&2
+# Closing its window only hides SimpleMusic in the menu bar or tray; it still holds the data and the lock.
+if pgrep -xi simplemusic >/dev/null || pgrep -f 'com\.maxrave\.simplemusic\.MainKt' >/dev/null; then
+  echo "SimpleMusic is still running. Quit it from its menu bar or tray icon, then run this again." >&2
   exit 1
 fi
-if pgrep -f '/simpmusic-desktop-rust$' >/dev/null; then
+if pgrep -f '/simplemusic-desktop-rust$' >/dev/null; then
   # Closing its window only hides this one too.
   echo "The Rust app is already running. Quit it from its menu bar or tray icon, then run this again." >&2
   exit 1
 fi
 
 # Before the copy and the server build: without it neither would be of use.
-if [ $prebuilt = no ] || [ ! -x desktopRust/prebuilt/simpmusic-desktop-rust ]; then
+if [ $prebuilt = no ] || [ ! -x desktopRust/prebuilt/simplemusic-desktop-rust ]; then
   prebuilt=no
   cd desktopRust
   need_cargo
@@ -103,12 +103,12 @@ if [ -z "${SIMPMUSIC_MPV:-}" ]; then
     *x86_64) slice=macos-x64 library=libmpv.dylib ;;
     *) slice=macos-arm64 library=libmpv.dylib ;;
   esac
-  for dir in "$PWD/mpv-natives/$slice" /Applications/SimpMusic.app/Contents/Resources/mpv; do
+  for dir in "$PWD/mpv-natives/$slice" /Applications/SimpleMusic.app/Contents/Resources/mpv; do
     if [ -f "$dir/$library" ]; then SIMPMUSIC_MPV="$dir"; break; fi
   done
 fi
 if [ -z "${SIMPMUSIC_MPV:-}" ]; then
-  echo "libmpv not found: run ./gradlew :composeApp:mpvSetupAll, or on a Mac install SimpMusic in /Applications." >&2
+  echo "libmpv not found: run ./gradlew :composeApp:mpvSetupAll, or on a Mac install SimpleMusic in /Applications." >&2
   exit 1
 fi
 export SIMPMUSIC_MPV
@@ -133,7 +133,7 @@ fi
 if [ $prebuilt = no ]; then
   # rustup picks the pinned toolchain from the folder cargo runs in.
   cd desktopRust
-  cargo build --release --locked --bin simpmusic-desktop-rust
+  cargo build --release --locked --bin simplemusic-desktop-rust
   cd ..
 fi
 
@@ -142,18 +142,18 @@ if [ "$(uname -s)" != Darwin ]; then home="${XDG_DATA_HOME:-$HOME/.local/share}/
 if [ "$data" != keep ]; then
   rm -rf "$home"
   # What the app shows until the server has read the new data (last_start.rs).
-  if [ "$(uname -s)" = Darwin ]; then rm -rf "${TMPDIR:-/tmp}/simpmusic-last-start"
-  else rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/simpmusic-last-start"
+  if [ "$(uname -s)" = Darwin ]; then rm -rf "${TMPDIR:-/tmp}/simplemusic-last-start"
+  else rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/simplemusic-last-start"
   fi
 fi
 if [ ! -d "$home" ]; then
   # Moved into place once complete, so an interrupted copy is never mistaken for your library.
   rm -rf "$home.partial"
-  mkdir -p "$home.partial/.simpmusic"
+  mkdir -p "$home.partial/.simplemusic"
   chmod 700 "$home.partial"
-  if [ "$data" != empty ] && [ -d "$HOME/.simpmusic/db" ]; then
+  if [ "$data" != empty ] && [ -d "$HOME/.simplemusic/db" ]; then
     echo "Copying your library and sign-in to $home"
-    cp -R "$HOME/.simpmusic/db" "$HOME/.simpmusic/settings.preferences_pb" "$home.partial/.simpmusic/"
+    cp -R "$HOME/.simplemusic/db" "$HOME/.simplemusic/settings.preferences_pb" "$home.partial/.simplemusic/"
   fi
   mv "$home.partial" "$home"
 fi
@@ -168,25 +168,25 @@ if [ -n "${JAVA_HOME:-}" ]; then
     for part in "$JAVA_HOME"/*; do
       if [ "${part##*/}" != bin ]; then ln -s "$part" "$named/"; fi
     done
-    cp "$JAVA_HOME/bin/java" "$named/bin/SimpMusic Server"
+    cp "$JAVA_HOME/bin/java" "$named/bin/SimpleMusic Server"
   elif ! cmp -s "$JAVA_HOME/release" "$named/made-from"; then
     # A JDK of its own, since classes.sh changes a file in it. On the same disk the copy takes up no room.
     rm -rf "$named"
-    if cp -Rc "$JAVA_HOME/" "$named" && cp "$named/bin/java" "$named/bin/SimpMusic Server"; then
+    if cp -Rc "$JAVA_HOME/" "$named" && cp "$named/bin/java" "$named/bin/SimpleMusic Server"; then
       desktopRust/packaging/classes.sh "$named" || echo "Java's class archive stays where it was: the server takes more memory." >&2
       cp "$named/release" "$named/made-from" || true
     fi
   fi
-  if "$named/bin/SimpMusic Server" -version >/dev/null 2>&1; then export JAVA_HOME="$named"; fi
+  if "$named/bin/SimpleMusic Server" -version >/dev/null 2>&1; then export JAVA_HOME="$named"; fi
 fi
 # Quoted for the JVM, which splits this at spaces.
 export JAVA_TOOL_OPTIONS="\"-Duser.home=$home\""
 
 if [ $prebuilt = yes ]; then
-  desktopRust/prebuilt/simpmusic-desktop-rust --prepare
-  echo "Starting the ready-made app of $(date -r desktopRust/prebuilt/simpmusic-desktop-rust '+%H:%M, %d/%m/%Y'): nothing to build."
-  exec desktopRust/prebuilt/simpmusic-desktop-rust
+  desktopRust/prebuilt/simplemusic-desktop-rust --prepare
+  echo "Starting the ready-made app of $(date -r desktopRust/prebuilt/simplemusic-desktop-rust '+%H:%M, %d/%m/%Y'): nothing to build."
+  exec desktopRust/prebuilt/simplemusic-desktop-rust
 fi
 cd desktopRust
-cargo run --release --locked --bin simpmusic-desktop-rust -- --prepare
-exec cargo run --release --locked --bin simpmusic-desktop-rust
+cargo run --release --locked --bin simplemusic-desktop-rust -- --prepare
+exec cargo run --release --locked --bin simplemusic-desktop-rust

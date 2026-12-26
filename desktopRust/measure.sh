@@ -3,7 +3,7 @@
 # It only reads, takes about half a minute, and prints sizes and names of classes and threads, nothing of the library or
 # the sign-in.
 set -uo pipefail
-app=$(pgrep -f '/simpmusic-desktop-rust$' | head -1)
+app=$(pgrep -f '/simplemusic-desktop-rust$' | head -1)
 if [ -z "$app" ]; then echo "The Rust app is not running." >&2; exit 1; fi
 server=$(pgrep -P "$app" | head -1)
 
@@ -41,7 +41,7 @@ if [ "$(uname -s)" = Linux ]; then
   "$jcmd" "$server" Compiler.codecache 2>&1 | grep -E 'used=' | cut -c1-110
   exit
 fi
-archive=$(ls -t "${TMPDIR:-/tmp}"/simpmusic-server-*.jsa "${TMPDIR:-/tmp}"/simpmusic-server-*.log 2>/dev/null | head -1)
+archive=$(ls -t "${TMPDIR:-/tmp}"/simplemusic-server-*.jsa "${TMPDIR:-/tmp}"/simplemusic-server-*.log 2>/dev/null | head -1)
 archive="${archive%.*}.jsa"
 if [ -n "$server" ] && [ ! -f "$archive" ]; then
   echo "== The server has no class file yet, so it takes far more than it will. Java writes the file as the app quits:"

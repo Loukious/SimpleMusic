@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -241,11 +241,11 @@ internal fun Route.lyricsRoutes(
             if (RomanizationLanguage.JAPANESE in languages) romanizer.ensureJapaneseDictionary()
             call.respondJson(request.text.map { line -> romanizer.romanize(line, languages) })
         }
-        get("/translation/simpmusic") {
+        get("/translation/simplemusic") {
             val videoId = call.query("videoId")
             val found = lyrics.getSimpMusicTranslatedLyrics(videoId, call.query("language")).firstOrNull { it is Resource.Success }?.data
             val id = found?.id
-            val deleted = id != null && lyrics.isLyricsDeleted(videoId, LyricsSource.SIMPMUSIC.name, id)
+            val deleted = id != null && lyrics.isLyricsDeleted(videoId, LyricsSource.SIMPLEMUSIC.name, id)
             call.respondJson(found.takeUnless { deleted })
         }
         post("/translation/ai") {
@@ -344,7 +344,7 @@ private suspend fun loadLyrics(
     }
     val asked =
         when (source) {
-            LyricsSource.SIMPMUSIC -> lyrics.getSimpMusicLyrics(request.videoId)
+            LyricsSource.SIMPLEMUSIC -> lyrics.getSimpMusicLyrics(request.videoId)
             LyricsSource.SPOTIFY ->
                 lyrics.getSpotifyLyrics(settings, "${request.title} ${request.artist}", request.duration, request.title, request.artists)
             LyricsSource.LRCLIB -> lyrics.getLrclibLyricsData(request.artist, request.title, request.duration)

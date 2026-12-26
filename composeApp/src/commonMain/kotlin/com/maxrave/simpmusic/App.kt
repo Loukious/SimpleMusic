@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -29,7 +29,6 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +45,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -67,9 +65,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.SpanStyle
@@ -105,9 +100,6 @@ import com.maxrave.simpmusic.ui.component.AppNavigationRail
 import com.maxrave.simpmusic.ui.component.DesktopSidebar
 import com.maxrave.simpmusic.ui.component.LiquidGlassAppBottomNavigationBar
 import com.maxrave.simpmusic.ui.component.LiquidGlassLook
-import com.maxrave.simpmusic.ui.component.LocalAppDialogOpen
-import com.maxrave.simpmusic.ui.component.LocalNowPlayingOpen
-import com.maxrave.simpmusic.ui.component.LocalUserStarted
 import com.maxrave.simpmusic.ui.icon.ArrowForwardIos
 import com.maxrave.simpmusic.ui.icon.SimpIcons
 import com.maxrave.simpmusic.ui.navigation.destination.home.AnalyticsDestination
@@ -166,14 +158,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.cancel
-import simpmusic.composeapp.generated.resources.do_not_show_again
 import simpmusic.composeapp.generated.resources.download
 import simpmusic.composeapp.generated.resources.good_night
 import simpmusic.composeapp.generated.resources.later
 import simpmusic.composeapp.generated.resources.notification
-import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.sleep_timer_off
-import simpmusic.composeapp.generated.resources.this_app_needs_to_access_your_notification
 import simpmusic.composeapp.generated.resources.this_link_is_not_supported
 import simpmusic.composeapp.generated.resources.unknown
 import simpmusic.composeapp.generated.resources.update_available
@@ -188,9 +177,6 @@ import kotlin.time.ExperimentalTime
 @Composable
 fun App(
     viewModel: SharedViewModel = koinInject(),
-    showDesktopNotificationPermissionDialog: Boolean = false,
-    onDismissDesktopNotificationPermissionDialog: (doNotShowAgain: Boolean) -> Unit = {},
-    onOpenDesktopNotificationSettings: (doNotShowAgain: Boolean) -> Unit = {},
     // The gap above the Desktop panels. macOS passes 0 while its system title bar shows: the bar
     // already leaves room above the panels, and 8dp more under it put twice the space below the
     // title as above it.
@@ -204,7 +190,6 @@ fun App(
     val nowPlayingData by viewModel.nowPlayingState.collectAsStateWithLifecycle()
     val updateData by viewModel.updateResponse.collectAsStateWithLifecycle()
     val intent by viewModel.intent.collectAsStateWithLifecycle()
-    val showNotificationPermissionDialog by viewModel.showNotificationPermissionDialog.collectAsStateWithLifecycle()
     val youTubeSessionExpired by viewModel.youTubeSessionExpired.collectAsStateWithLifecycle()
     // Every time the app comes on screen; the ViewModel stops asking once it has an answer.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.checkYouTubeSession() }
@@ -267,21 +252,11 @@ fun App(
     // Every dialog this file raises on its own. Home's launch banner waits until none is up; see
     // LocalAppDialogOpen. (The banner waits for a running update check by itself.)
     val otherAppDialogOpen =
-        shouldShowUpdateDialog || showNotificationPermissionDialog ||
-            showDesktopNotificationPermissionDialog || sleepTimerState.isDone
+        shouldShowUpdateDialog || sleepTimerState.isDone
     val showYouTubeSessionExpiredDialog = youTubeSessionExpired && !otherAppDialogOpen
     val appDialogOpen = otherAppDialogOpen || showYouTubeSessionExpiredDialog
     val tipCoordinator = koinInject<FeatureTipCoordinator>()
     LaunchedEffect(appDialogOpen) { tipCoordinator.setHold("app_dialog", appDialogOpen) }
-
-    // Set by the first press or wheel scroll anywhere in the app this launch, or by opening Now
-    // Playing. A launch banner that has not had its turn yet then waits for a later launch.
-    var userStarted by remember {
-        mutableStateOf(false)
-    }
-    LaunchedEffect(isShowNowPlaylistScreen) {
-        if (isShowNowPlaylistScreen) userStarted = true
-    }
 
     val hazeState =
         rememberHazeState()
@@ -314,7 +289,7 @@ fun App(
                 // closes itself when it sees a session key appear.
                 token?.let { viewModel.completeLastfmLogin(it) }
             } else if (data.scheme == "simpmusic" && data.host == "librefm-auth") {
-                // Libre.fm sends the user back here after they approve access: simpmusic://librefm-auth?token=….
+                // Libre.fm sends the user back here after they approve access: simplemusic://librefm-auth?token=….
                 // No navigation, as with Last.fm: the login screen is already open and closes itself
                 // once the session is stored.
                 val token = data.getQueryParameter("token")
@@ -322,8 +297,8 @@ fun App(
                 viewModel.setIntent(null)
                 token?.let { viewModel.completeLibrefmLogin(it) }
             } else if (data.scheme == "simpmusic" && data.host == "discord-auth") {
-                // Discord sends the user back here after they approve SimpMusic (Full builds):
-                // simpmusic://discord-auth?code=…&state=…. No navigation, as with Last.fm: the login
+                // Discord sends the user back here after they approve SimpleMusic (Full builds):
+                // simplemusic://discord-auth?code=…&state=…. No navigation, as with Last.fm: the login
                 // screen is already open and closes itself once the login is stored.
                 Logger.d("MainActivity", "Discord callback, code present: ${!data.getQueryParameter("code").isNullOrEmpty()}")
                 viewModel.setIntent(null)
@@ -332,12 +307,12 @@ fun App(
                 // https://simpmusic.org/app/watch?v=VIDEO_ID
                 // https://simpmusic.org/app/playlist?list=PLAYLIST_ID
                 // https://simpmusic.org/app/channel/CHANNEL_ID
-                // simpmusic://watch?v=VIDEO_ID  (host="watch", no path)
-                // simpmusic://playlist?list=PLAYLIST_ID
-                // simpmusic://channel/CHANNEL_ID
+                // simplemusic://watch?v=VIDEO_ID  (host="watch", no path)
+                // simplemusic://playlist?list=PLAYLIST_ID
+                // simplemusic://channel/CHANNEL_ID
                 val segments = data.pathSegments
                 // For simpmusic.org: segments = ["app", "watch"] → appPath = segments[1]
-                // For simpmusic://: host IS the appPath (e.g. host="watch"), segments = []
+                // For simplemusic://: host IS the appPath (e.g. host="watch"), segments = []
                 val appPath =
                     if (data.scheme == "simpmusic") {
                         data.host
@@ -373,7 +348,7 @@ fun App(
                     }
 
                     "channel", "c" -> {
-                        // simpmusic://channel/UCxxx → segments = ["UCxxx"]
+                        // simplemusic://channel/UCxxx → segments = ["UCxxx"]
                         // simpmusic.org/app/channel/UCxxx → segments = ["app", "channel", "UCxxx"]
                         val artistId =
                             if (data.scheme == "simpmusic") {
@@ -396,14 +371,14 @@ fun App(
                         }
                     }
 
-                    // simpmusic://library                     → the Library tab
-                    // simpmusic://library?type=favorite       → one of its collections
+                    // simplemusic://library                     → the Library tab
+                    // simplemusic://library?type=favorite       → one of its collections
                     // Added for the Playlists widget, whose shortcuts have to reach these
                     // screens from the home screen without the app already running.
                     "library" -> {
                         val type = data.getQueryParameter("type")
                         if (type.isNullOrBlank()) {
-                            // simpmusic://library?tab=wrapped → the Library tab on one of its chips,
+                            // simplemusic://library?tab=wrapped → the Library tab on one of its chips,
                             // named as LibraryChipType stores them (a launch banner points at Wrapped).
                             val tab = libraryTabOf(data)
                             if (!isAppLinkAvailable(appPath, tab, localTrackingOn, youTubeLoggedIn)) {
@@ -417,7 +392,7 @@ fun App(
                         }
                     }
 
-                    // simpmusic://analytics — added for the launch banners.
+                    // simplemusic://analytics — added for the launch banners.
                     "analytics" -> {
                         if (isAppLinkAvailable(appPath, null, localTrackingOn, youTubeLoggedIn)) {
                             navController.navigate(AnalyticsDestination)
@@ -426,7 +401,7 @@ fun App(
                         }
                     }
 
-                    // simpmusic://taste — the AI taste card, which sits on Your library. A link of its
+                    // simplemusic://taste — the AI taste card, which sits on Your library. A link of its
                     // own rather than library?tab=your_library, so it can say that the card exists only
                     // while local tracking is on.
                     "taste" -> {
@@ -438,7 +413,7 @@ fun App(
                         }
                     }
 
-                    // simpmusic://listen-together?code=ROOMCODE — a room's QR code, read by the phone's
+                    // simplemusic://listen-together?code=ROOMCODE — a room's QR code, read by the phone's
                     // camera app. It only fills in the form: joining a room stays the user's tap.
                     LISTEN_TOGETHER_APP_PATH -> {
                         val roomCode = normalizedRoomCode(data.getQueryParameter("code"))
@@ -451,7 +426,7 @@ fun App(
                         }
                     }
 
-                    // simpmusic://recognize — the Quick Settings tile (Android only): Search with the
+                    // simplemusic://recognize — the Quick Settings tile (Android only): Search with the
                     // song recognition sheet open.
                     "recognize" -> {
                         if (isAppLinkAvailable(appPath, null, localTrackingOn, youTubeLoggedIn)) {
@@ -633,19 +608,6 @@ fun App(
         // colorScheme.background carries the seed's hue, which the glass's saturation boost brings out.
         val backdrop = rememberBackdrop(if (isDesktopShell) desktopPanel else MaterialTheme.colorScheme.background)
         Scaffold(
-            // Watches for userStarted without consuming anything. Dialogs and sheets are windows or
-            // layers of their own, so a press inside one (closing the update dialog, say) does not count.
-            modifier =
-                Modifier.pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (!userStarted) {
-                            val type = awaitPointerEvent(PointerEventPass.Initial).type
-                            if (type == PointerEventType.Press || type == PointerEventType.Scroll) {
-                                userStarted = true
-                            }
-                        }
-                    }
-                },
             containerColor =
                 if (isDesktopShell) desktopWindow else MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -862,9 +824,6 @@ fun App(
                                             ).hazeSource(hazeState),
                                     ) {
                                         CompositionLocalProvider(
-                                            LocalAppDialogOpen provides appDialogOpen,
-                                            LocalNowPlayingOpen provides isShowNowPlaylistScreen,
-                                            LocalUserStarted provides userStarted,
                                             // Glass action sheets opened from these screens refract it.
                                             LocalAppBackdrop provides backdrop,
                                             LocalAppWindowHeight provides LocalWindowInfo.current.containerSize.height,
@@ -1077,9 +1036,12 @@ fun App(
                         confirmButton = {
                             TextButton(
                                 onClick = {
+                                    val url =
+                                        response.downloadUrl
+                                            ?: "https://github.com/Loukious/SimpleMusic/releases/latest"
                                     shouldShowUpdateDialog = false
                                     viewModel.showedUpdateDialog = false
-                                    openUrl("https://simpmusic.org/download")
+                                    openUrl(url)
                                 },
                             ) {
                                 Text(
@@ -1181,89 +1143,6 @@ fun App(
                                                 ),
                                         ),
                                 )
-                            }
-                        },
-                    )
-                }
-
-                if (showNotificationPermissionDialog || showDesktopNotificationPermissionDialog) {
-                    var doNotShowAgain by remember { mutableStateOf(false) }
-                    val dismissPermissionDialog = {
-                        if (showDesktopNotificationPermissionDialog) {
-                            onDismissDesktopNotificationPermissionDialog(doNotShowAgain)
-                        } else {
-                            viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                        }
-                    }
-                    AlertDialog(
-                        onDismissRequest = {
-                            dismissPermissionDialog()
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    if (showDesktopNotificationPermissionDialog) {
-                                        onOpenDesktopNotificationSettings(doNotShowAgain)
-                                    } else {
-                                        viewModel.dismissNotificationPermissionDialog(doNotShowAgain)
-                                    }
-                                },
-                            ) {
-                                Text(
-                                    stringResource(
-                                        if (showDesktopNotificationPermissionDialog) {
-                                            Res.string.settings
-                                        } else {
-                                            Res.string.yes
-                                        },
-                                    ),
-                                    style = typo().bodySmall,
-                                )
-                            }
-                        },
-                        dismissButton =
-                            if (showDesktopNotificationPermissionDialog) {
-                                {
-                                    TextButton(onClick = dismissPermissionDialog) {
-                                        Text(
-                                            stringResource(Res.string.cancel),
-                                            style = typo().bodySmall,
-                                        )
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                        title = {
-                            Text(
-                                stringResource(Res.string.notification),
-                                style = typo().labelSmall,
-                            )
-                        },
-                        text = {
-                            Column {
-                                Text(
-                                    stringResource(Res.string.this_app_needs_to_access_your_notification),
-                                    style = typo().bodySmall,
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier =
-                                        Modifier
-                                            .clickable { doNotShowAgain = !doNotShowAgain }
-                                            .fillMaxWidth(),
-                                ) {
-                                    Checkbox(
-                                        checked = doNotShowAgain,
-                                        onCheckedChange = { doNotShowAgain = it },
-                                    )
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                    Text(
-                                        stringResource(Res.string.do_not_show_again),
-                                        style = typo().bodySmall,
-                                    )
-                                }
                             }
                         },
                     )
