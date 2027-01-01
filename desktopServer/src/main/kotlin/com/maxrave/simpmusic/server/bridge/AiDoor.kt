@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -78,7 +78,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
-/** Where AI apps on other devices find SimpMusic. The owner's choice, and fixed: it stands in what users copy. */
+/** Where AI apps on other devices find SimpleMusic. The owner's choice, and fixed: it stands in what users copy. */
 private const val DOOR_PORT = 2608
 private const val DOOR_ANSWER_MS = 5_000L
 private const val DOOR_REST_MS = 5_000L
@@ -187,13 +187,13 @@ internal class AiProgram(
     val command: Pair<String, List<String>> =
         when {
             dataFolder == null && appImage != null -> appImage to listOf("mcp")
-            dataFolder == null && isWindows || path == null -> "simpmusic-mcp" to data
+            dataFolder == null && isWindows || path == null -> "simplemusic-mcp" to data
             else -> path to data
         }
 }
 
 /**
- * How AI apps get in: the file simpmusic-mcp reads on this computer, and the program that listens for other devices.
+ * How AI apps get in: the file simplemusic-mcp reads on this computer, and the program that listens for other devices.
  * What they may do once they are in is decided by [AiToolsRepository], call by call.
  */
 internal class AiDoor(
@@ -309,7 +309,7 @@ internal class AiDoor(
                 Logger.e(TAG, "The file for AI apps could not be written (${error.javaClass.simpleName})")
                 tools.update { it.copy(isOutsideOn = false) }
                 closeDoor()
-                throw HttpFailure(HttpStatusCode.InternalServerError, "SimpMusic could not write its file for AI apps")
+                throw HttpFailure(HttpStatusCode.InternalServerError, "SimpleMusic could not write its file for AI apps")
             }
         }
 
@@ -343,7 +343,7 @@ internal class AiDoor(
     fun prove(nonce: String, isDoor: Boolean): AiProofDto? {
         val token = (if (isDoor) doorToken else fileToken) ?: return null
         val mac = Mac.getInstance(HMAC).apply { init(SecretKeySpec(token.encodeToByteArray(), HMAC)) }
-        return AiProofDto(run, mac.doFinal("simpmusic-ai-tools\n$run\n$nonce".encodeToByteArray()).toHexString())
+        return AiProofDto(run, mac.doFinal("simplemusic-ai-tools\n$run\n$nonce".encodeToByteArray()).toHexString())
     }
 
     /** Whether [token] still counts. */

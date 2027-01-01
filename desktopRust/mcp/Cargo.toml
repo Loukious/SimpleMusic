@@ -1,6 +1,6 @@
 [package]
-name = "simpmusic-mcp"
-description = "Lets AI apps control SimpMusic"
+name = "simplemusic-mcp"
+description = "Lets AI apps control SimpleMusic"
 license = "GPL-3.0-only"
 publish = false
 version = "0.1.0"

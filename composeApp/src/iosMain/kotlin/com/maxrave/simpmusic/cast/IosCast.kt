@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -29,7 +29,7 @@ import kotlin.experimental.ExperimentalObjCName
 import kotlin.native.ObjCName
 
 /**
- * Google Cast, implemented in Swift (iosApp/SimpMusic/CastBridge.swift) on the GoogleCast SDK, which
+ * Google Cast, implemented in Swift (iosApp/SimpleMusic/CastBridge.swift) on the GoogleCast SDK, which
  * Kotlin cannot link against directly. Swift implements this and reports back through [CastEvents].
  * Exported through :iosFramework, a module this is not part of: without an exact name Swift would see it
  * with that module's prefix.

@@ -1,19 +1,19 @@
 [package]
-name = "simpmusic-desktop-rust"
+name = "simplemusic-desktop-rust"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
-default-run = "simpmusic-desktop-rust"
+default-run = "simplemusic-desktop-rust"
 
 [lib]
 name = "simpmusic_desktop"
 
 [[bin]]
-name = "simpmusic-desktop-rust"
+name = "simplemusic-desktop-rust"
 path = "src/main.rs"
 
 [[bin]]
-name = "simpmusic-gallery"
+name = "simplemusic-gallery"
 path = "src/bin/gallery.rs"
 required-features = ["capture"]
 
@@ -108,6 +108,6 @@ gpui_util = { git = "https://github.com/maxrave-dev/gpui", rev = "25aed8192f054b
 gpui_http_client = { git = "https://github.com/maxrave-dev/gpui", rev = "25aed8192f054b4f8056058b60a331cfff8c417f" }
 gpui_refineable = { git = "https://github.com/maxrave-dev/gpui", rev = "25aed8192f054b4f8056058b60a331cfff8c417f" }
 gpui_sum_tree = { git = "https://github.com/maxrave-dev/gpui", rev = "25aed8192f054b4f8056058b60a331cfff8c417f" }
-# wgpu's own with one change, marked "SimpMusic" in its vulkan/: it gives back the memory of command buffers it no longer
+# wgpu's own with one change, marked "SimpleMusic" in its vulkan/: it gives back the memory of command buffers it no longer
 # needs. On Linux with Intel that is half of what the window holds.
 wgpu-hal = { path = "vendor/wgpu-hal" }

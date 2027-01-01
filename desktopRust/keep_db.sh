@@ -1,10 +1,10 @@
 #!/bin/bash
-# Keeps ~/.simpmusic/db as it is, beside it, before a server that is about to upgrade it. An older SimpMusic could not
+# Keeps ~/.simplemusic/db as it is, beside it, before a server that is about to upgrade it. An older SimpleMusic could not
 # open it afterwards. run.sh --hot calls it, and hot reload again before each new server (src/hot/kotlin.rs).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-db="$HOME/.simpmusic/db"
+db="$HOME/.simplemusic/db"
 if [ ! -f "$db/Music Database" ]; then exit 0; fi
 next=$(sed -n 's/^ *version = \([0-9]*\),$/\1/p' core/data/src/commonMain/kotlin/com/maxrave/data/db/MusicDatabase.kt)
 # SQLite keeps it at byte 60 of the file, the highest byte first.

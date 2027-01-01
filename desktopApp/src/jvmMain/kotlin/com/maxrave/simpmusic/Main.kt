@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -22,7 +22,7 @@ package com.maxrave.simpmusic
 import java.awt.Toolkit
 
 /**
- * Thin entry point for SimpMusic Desktop.
+ * Thin entry point for SimpleMusic Desktop.
  *
  * All window setup, Sentry init, Koin loading, deep link
  * handling, mini-player wiring, and tray integration live in
@@ -35,7 +35,7 @@ import java.awt.Toolkit
  * stub can delegate without duplicating any window-construction logic.
  */
 /**
- * Force the X11 WM_CLASS so the Linux taskbar/dock shows "SimpMusic" instead of
+ * Force the X11 WM_CLASS so the Linux taskbar/dock shows "SimpleMusic" instead of
  * the class name of whatever thread first touches AWT — with the Conveyor native
  * launcher that ends up being a Kotlin coroutine worker
  * (kotlinx.coroutines...CoroutineScheduler$Worker, hence the wrong dock label).
@@ -50,7 +50,7 @@ import java.awt.Toolkit
  * conveyor.conf). The value MUST match StartupWMClass in the generated .desktop
  * file, else GNOME/KDE won't bind the launcher icon to the window.
  */
-private fun forceLinuxWmClass(appName: String = "SimpMusic") {
+private fun forceLinuxWmClass(appName: String = "SimpleMusic") {
     if (!System.getProperty("os.name").orEmpty().contains("linux", ignoreCase = true)) return
     runCatching {
         val toolkit = Toolkit.getDefaultToolkit()

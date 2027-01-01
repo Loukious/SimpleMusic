@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -130,7 +130,7 @@ private object SentryTelemetrySink : TelemetrySink {
 
 /**
  * The OS's own machine id, hashed so the raw value never leaves the machine: stable across launches
- * and reinstalls without storing anything. When the OS will not say, a random id kept in ~/.simpmusic
+ * and reinstalls without storing anything. When the OS will not say, a random id kept in ~/.simplemusic
  * (see [storedInstallationId]). Blocking (runs a process on Windows and macOS).
  */
 private fun machineId(): String? {
@@ -162,7 +162,7 @@ private fun machineId(): String? {
     return MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
-/** A random id written once to ~/.simpmusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
+/** A random id written once to ~/.simplemusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
 private fun storedInstallationId(): String? =
     runCatching {
         val file = File(getHomeFolderPath(listOf(".simpmusic")), "installation_id")

@@ -1,4 +1,4 @@
-// SimpMusic for Wear OS: an APK of its own, under the phone app's package and key, since Google's Data
+// SimpleMusic for Wear OS: an APK of its own, under the phone app's package and key, since Google's Data
 // Layer only connects apps that share both. The phone app installs it on the watch and keeps the two on one
 // version, so both take version-name from the catalog. Built with: ./build_and_sign_apk.sh --release --wear
 // It shares core with the phone app and has its own screens; AppIdentity.isWatch is what makes core behave.
@@ -34,7 +34,7 @@ android {
     sourceSets {
         getByName("main") {
             // The app's own icons (SimpIcons), shared as source: they are plain ImageVectors.
-            kotlin.srcDirs(rootProject.file("composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/icon"))
+            kotlin.srcDirs(rootProject.file("composeApp/src/commonMain/kotlin/com/maxrave/simplemusic/ui/icon"))
         }
     }
 

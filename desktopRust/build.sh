@@ -179,15 +179,15 @@ print(next(os.path.dirname(p["manifest_path"]) for p in json.load(sys.stdin)["pa
 
 # The folders of this machine, and what the program calls them instead.
 places=("$HOME" "${CARGO_HOME:-$HOME/.cargo}" "$rust" "$CARGO_TARGET_DIR" "$root")
-names=(home cargo rust target simpmusic)
+names=(home cargo rust target simplemusic)
 
 # compile TRIPLE FLAGS...: cargo's build of the app, in $binary, and of the program AI apps speak to, in $mcp.
 compile() {
   local triple=$1 place file
   shift
   local flags=("$@")
-  binary=$CARGO_TARGET_DIR/$triple/release/simpmusic-desktop-rust
-  mcp=$CARGO_TARGET_DIR/mcp/$triple/release/simpmusic-mcp
+  binary=$CARGO_TARGET_DIR/$triple/release/simplemusic-desktop-rust
+  mcp=$CARGO_TARGET_DIR/mcp/$triple/release/simplemusic-mcp
   rustup target list --installed | grep -qx "$triple" || [ -d "$rust/lib/rustlib/$triple" ] ||
     rustup target add "$triple" || fail "Rust cannot build for $triple"
   # No path of this machine goes into the binary. The last one that fits wins, so the home folder comes first.
@@ -196,10 +196,10 @@ compile() {
   local separated
   separated=$(IFS=$'\x1f'; printf '%s' "${flags[*]}")
   CARGO_ENCODED_RUSTFLAGS=$separated \
-    cargo build --release --locked --target "$triple" --bin simpmusic-desktop-rust || fail "cargo could not build for $triple"
+    cargo build --release --locked --target "$triple" --bin simplemusic-desktop-rust || fail "cargo could not build for $triple"
   CARGO_ENCODED_RUSTFLAGS=$separated \
     cargo build --release --locked --target "$triple" --manifest-path mcp/Cargo.toml --target-dir "$CARGO_TARGET_DIR/mcp" ||
-    fail "cargo could not build simpmusic-mcp for $triple"
+    fail "cargo could not build simplemusic-mcp for $triple"
   [ "$triple" != x86_64-pc-windows-msvc ] || binary=$binary.exe mcp=$mcp.exe
   for place in "${places[@]}"; do
     for file in "$binary" "$mcp"; do
@@ -222,10 +222,10 @@ for slice in $slices; do
       triple=aarch64-apple-darwin
       [ $slice = macos-arm64 ] || triple=x86_64-apple-darwin
       compile $triple -Clink-arg=-Wl,-headerpad,0xFF
-      cp "$binary" "$binaries/SimpMusic"
+      cp "$binary" "$binaries/SimpleMusic"
       cp "$mcp" "$binaries/"
       # What reaches Apple's own model, which only Macs with Apple Silicon have.
-      [ $slice != macos-arm64 ] || apple-model/build.sh "$binaries/simpmusic-apple-model" ||
+      [ $slice != macos-arm64 ] || apple-model/build.sh "$binaries/simplemusic-apple-model" ||
         fail 'the program for the model of Apple Intelligence could not be built'
       ;;
     linux-x64)
@@ -236,7 +236,7 @@ for slice in $slices; do
       # what those libraries need in turn as well.
       PKG_CONFIG_ALLOW_CROSS=1 PKG_CONFIG=$bin/linux-pkg-config \
         compile x86_64-unknown-linux-gnu '-Clink-arg=-Wl,-rpath,$ORIGIN/lib' -Clink-arg=-Wl,--disable-new-dtags
-      cp "$binary" "$binaries/simpmusic"
+      cp "$binary" "$binaries/simplemusic"
       cp "$mcp" "$binaries/"
       ;;
     windows-x64)
@@ -252,7 +252,7 @@ for slice in $slices; do
         "-Clink-arg=/libpath:$sdk/crt/lib/x86_64" "-Clink-arg=/libpath:$sdk/sdk/lib/um/x86_64" \
         "-Clink-arg=/libpath:$sdk/sdk/lib/ucrt/x86_64"
       # Of two programs Conveyor takes the one of this name for the app, to the letter.
-      cp "$binary" "$binaries/simpmusic.exe"
+      cp "$binary" "$binaries/simplemusic.exe"
       cp "$mcp" "$binaries/"
       # The names of the functions a crash report lists are in a file of their own.
       cp "${binary%/*}/simpmusic_desktop_rust.pdb" "$binaries/"
@@ -273,10 +273,10 @@ for slice in $slices; do
     grep -qE "^MODULES=\"(.* )?$module[ \"]" "$companion/runtime/release" ||
       fail "the server needs the Java module $module now: add it to runtime.sh"
   done
-  cp "$root/LICENSE" "$resources/licenses/SimpMusic-GPL-3.0.txt"
+  cp "$root/LICENSE" "$resources/licenses/SimpleMusic-GPL-3.0.txt"
   # GPUI's two are those of the revision in Cargo.toml.
   cp "$packaging/licenses/"*.txt "$resources/licenses/"
-  python3 "$packaging/mcp-licenses.py" > "$resources/licenses/simpmusic-mcp.txt" || fail 'the licences of simpmusic-mcp could not be read'
+  python3 "$packaging/mcp-licenses.py" > "$resources/licenses/simplemusic-mcp.txt" || fail 'the licences of simplemusic-mcp could not be read'
   # The other two do not start here.
   case $slice in macos-*) "$packaging/check.sh" "$companion" ;; esac
 done
@@ -285,8 +285,8 @@ if wanted linux-x64; then
   step 'Making the AppImage'
   fetch https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
     2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d "$tools/appimage-runtime"
-  "$packaging/linux.sh" "$SIMPMUSIC_STAGE/linux-x64" "$sysroot" "$tools/appimage-runtime" "$version" "$work/SimpMusic-x86_64.AppImage"
-  finished "$work/SimpMusic-x86_64.AppImage"
+  "$packaging/linux.sh" "$SIMPMUSIC_STAGE/linux-x64" "$sysroot" "$tools/appimage-runtime" "$version" "$work/SimpleMusic-x86_64.AppImage"
+  finished "$work/SimpleMusic-x86_64.AppImage"
 fi
 
 machines=$(printf '%s\n' $slices | sed -n 's/^windows-x64$/windows.amd64/p; s/^macos-x64$/mac.amd64/p; s/^macos-arm64$/mac.aarch64/p')
@@ -316,9 +316,9 @@ fi
 
 if wanted windows-x64; then
   step 'Making the Windows installer'
-  # What users copy into an AI app is the bare name "simpmusic-mcp", which Windows knows only by an alias in the package.
+  # What users copy into an AI app is the bare name "simplemusic-mcp", which Windows knows only by an alias in the package.
   # conveyor.conf gives it one, and the app must not be taken for a program of the command line.
-  python3 - "$work/site/"simpmusic-*.x64.msix <<'PYTHON' || fail 'the .msix does not hold what AI apps need'
+  python3 - "$work/site/"simplemusic-*.x64.msix <<'PYTHON' || fail 'the .msix does not hold what AI apps need'
 import re, struct, sys, zipfile
 
 package = zipfile.ZipFile(sys.argv[1])
@@ -333,20 +333,20 @@ def subsystem(program):
 
 
 wrong = []
-if subsystem("simpmusic.exe") != 2:
-    wrong.append("simpmusic.exe would open a console")
-if subsystem("simpmusic-mcp.exe") != 3:
-    wrong.append("simpmusic-mcp.exe has no console to speak over")
-if not re.search(r'ExecutionAlias[^>]*Alias="simpmusic-mcp\.exe"', manifest, re.I):
-    wrong.append("no alias for simpmusic-mcp.exe: conveyor.conf has to give it one (app.windows.manifests.msix.content)")
+if subsystem("simplemusic.exe") != 2:
+    wrong.append("simplemusic.exe would open a console")
+if subsystem("simplemusic-mcp.exe") != 3:
+    wrong.append("simplemusic-mcp.exe has no console to speak over")
+if not re.search(r'ExecutionAlias[^>]*Alias="simplemusic-mcp\.exe"', manifest, re.I):
+    wrong.append("no alias for simplemusic-mcp.exe: conveyor.conf has to give it one (app.windows.manifests.msix.content)")
 sys.exit("\n".join(wrong) or 0)
 PYTHON
   # install.bat trusts the certificate and puts the .msix on without the network. Conveyor's own installer asks GitHub
   # Releases for the package, where that of a build not released yet is not to be found.
   mkdir "$work/windows"
-  cp "$root/scripts/windows/install.bat" "$work/site/simpmusic.crt" "$work/site/"simpmusic-*.x64.msix "$work/windows/"
-  (cd "$work/windows" && zip -q -0 "$work/SimpMusic-Windows-installer.zip" ./*)
-  finished "$work/SimpMusic-Windows-installer.zip"
+  cp "$root/scripts/windows/install.bat" "$work/site/simplemusic.crt" "$work/site/"simplemusic-*.x64.msix "$work/windows/"
+  (cd "$work/windows" && zip -q -0 "$work/SimpleMusic-Windows-installer.zip" ./*)
+  finished "$work/SimpleMusic-Windows-installer.zip"
 fi
 
 if wanted macos-arm64 || wanted macos-x64; then
@@ -360,10 +360,10 @@ if wanted macos-arm64 || wanted macos-x64; then
     done
     return 1
   }
-  for zip in "$work/site/"simpmusic-*-mac-*.zip; do
+  for zip in "$work/site/"simplemusic-*-mac-*.zip; do
     arch=${zip##*-mac-}
     arch=${arch%.zip}
-    folder=$work/$arch image=$work/SimpMusic-$version-mac-$arch.dmg
+    folder=$work/$arch image=$work/SimpleMusic-$version-mac-$arch.dmg
     mkdir -p "$folder/.background" "$disk"
     ditto -xk "$zip" "$folder"
     ln -s /Applications "$folder/Applications"
@@ -373,7 +373,7 @@ if wanted macos-arm64 || wanted macos-x64; then
     sips -z 800 1400 "$root/composeApp/icon/dmg-background.png" --out "$folder/.background/dmg-bg-1400x800.png" >/dev/null
     cp "$root/composeApp/icon/circle_app_icon.icns" "$folder/.VolumeIcon.icns"
     chflags hidden "$folder/.DS_Store" "$folder/.VolumeIcon.icns"
-    again hdiutil create -quiet -ov -volname SimpMusic -srcfolder "$folder" -fs HFS+ -format UDRW "$work/open.dmg" ||
+    again hdiutil create -quiet -ov -volname SimpleMusic -srcfolder "$folder" -fs HFS+ -format UDRW "$work/open.dmg" ||
       fail 'hdiutil made no disk'
     # That the disk has an icon of its own can only be said on the disk.
     again hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$disk" "$work/open.dmg" || fail 'the disk does not open'

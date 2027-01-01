@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">SimpMusic</string>
+    <string name="app_name" translatable="false">SimpleMusic</string>
 
     <string name="library">Library</string>
     <string name="offline">Offline</string>
@@ -21,7 +21,7 @@
     <string name="smart_downloads">Smart downloads</string>
     <string name="downloaded">Downloaded</string>
     <string name="no_music_yet">No music yet</string>
-    <string name="no_music_yet_hint">Open SimpMusic on your phone to choose what goes on this watch</string>
+    <string name="no_music_yet_hint">Open SimpleMusic on your phone to choose what goes on this watch</string>
 
     <string name="play">Play</string>
     <string name="pause">Pause</string>
@@ -65,7 +65,7 @@
 
     <string name="settings">Settings</string>
     <string name="not_signed_in">Not signed in</string>
-    <string name="not_signed_in_hint">Sign in to SimpMusic on your phone</string>
+    <string name="not_signed_in_hint">Sign in to SimpleMusic on your phone</string>
     <string name="version">Version %1$s</string>
     <string name="storage">Storage</string>
     <string name="storage_free">%1$s free</string>
@@ -78,5 +78,5 @@
     <string name="delete_text">Frees %1$s. It stays in your library</string>
 
     <string name="update_needed">Update needed</string>
-    <string name="update_needed_hint">Update this app from SimpMusic on your phone</string>
+    <string name="update_needed_hint">Update this app from SimpleMusic on your phone</string>
 </resources>

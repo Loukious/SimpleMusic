@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 sed -e 's/= SystemLanguageModel(guardrails: .permissiveContentTransformations)/= ScriptedModel()/' \
   -e 's/let state = AppleModelState.current/let state = AppleModelState.available/' \
-  "$here/../../iosApp/SimpMusic/AppleModel.swift" > "$work/AppleModel.swift"
+  "$here/../../iosApp/SimpleMusic/AppleModel.swift" > "$work/AppleModel.swift"
 grep -q 'ScriptedModel()' "$work/AppleModel.swift" && grep -q 'let state = AppleModelState.available' "$work/AppleModel.swift" ||
   { echo 'AppleModel.swift has changed: check.sh finds no place for the script' >&2; exit 1; }
 xcrun --sdk macosx swiftc -parse-as-library -swift-version 6 -suppress-warnings -target arm64-apple-macos27.0 \

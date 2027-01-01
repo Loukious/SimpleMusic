@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -51,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -81,6 +82,7 @@ import coil3.request.crossfade
 import com.maxrave.domain.data.entities.NotificationEntity
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
+import com.maxrave.simpmusic.expect.ui.rememberNotificationSettingsAction
 import com.maxrave.simpmusic.extension.barBlurStyle
 import com.maxrave.simpmusic.extension.formatTimeAgo
 import com.maxrave.simpmusic.extension.mouseDragScroll
@@ -109,6 +111,7 @@ import simpmusic.composeapp.generated.resources.album
 import simpmusic.composeapp.generated.resources.new_release
 import simpmusic.composeapp.generated.resources.no_notification
 import simpmusic.composeapp.generated.resources.notification
+import simpmusic.composeapp.generated.resources.settings
 import simpmusic.composeapp.generated.resources.singles
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,6 +121,7 @@ fun NotificationScreen(
     viewModel: NotificationViewModel = koinViewModel(),
 ) {
     val listNotification by viewModel.listNotification.collectAsStateWithLifecycle()
+    val openNotificationSettings = rememberNotificationSettingsAction()
     val listState = rememberLazyListState()
     val density = LocalDensity.current
     val hazeState = rememberHazeState()
@@ -228,6 +232,13 @@ fun NotificationScreen(
                         tint = MaterialTheme.colorScheme.onSurface,
                     ) {
                         navController.navigateUp()
+                    }
+                },
+                actions = {
+                    if (openNotificationSettings != null) {
+                        TextButton(onClick = openNotificationSettings) {
+                            Text(stringResource(Res.string.settings))
+                        }
                     }
                 },
                 // Transparent, or the default surface container paints an opaque strip over the

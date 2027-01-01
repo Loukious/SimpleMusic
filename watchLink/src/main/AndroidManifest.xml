@@ -15,7 +15,7 @@
 
                 <data
                     android:host="*"
-                    android:pathPrefix="/simpmusic"
+                    android:pathPrefix="/simplemusic"
                     android:scheme="wear" />
             </intent-filter>
         </service>

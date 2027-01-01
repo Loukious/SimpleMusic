@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Portions adapted from Kyant's AndroidLiquidGlass (https://github.com/Kyant0/AndroidLiquidGlass),
  *   Copyright Kyant, Apache License 2.0.
  *   Their copyright stays with the original authors.
@@ -10,10 +10,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -116,7 +116,7 @@ private val BarInset = 6.dp
  *  3. crisp **icons + labels** on top (so the active label stays sharp, unlike when
  *     the blob is drawn over it).
  *
- * Adapted from Kyant's `LiquidBottomTabs`/`DampedDragAnimation` to SimpMusic's
+ * Adapted from Kyant's `LiquidBottomTabs`/`DampedDragAnimation` to SimpleMusic's
  * [BottomNavScreen]s, fixed tab width (to fit the existing ConstraintLayout) and the
  * bottom bar's luminance sampling.
  *

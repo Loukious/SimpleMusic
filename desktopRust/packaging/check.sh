@@ -31,7 +31,7 @@ fail() {
 mkdir "$work/home" "$work/tmp"
 touch "$work/on" "$work/out"
 # The server ends when its input does: here, once the file is gone.
-while [ -e "$work/on" ]; do sleep 0.2; done | "$companion/runtime/bin/SimpMusic Server$exe" -Xmx512m --add-opens=java.base/java.nio=ALL-UNNAMED -Djava.awt.headless=true \
+while [ -e "$work/on" ]; do sleep 0.2; done | "$companion/runtime/bin/SimpleMusic Server$exe" -Xmx512m --add-opens=java.base/java.nio=ALL-UNNAMED -Djava.awt.headless=true \
   -Dstdout.encoding=UTF-8 -Dsimpmusic.dev=true \
   "-Dmpv.bundled.path=$(native "$companion/mpv")" "-Duser.home=$(native "$work/home")" \
   "-Djava.io.tmpdir=$(native "$work/tmp")" -cp "$(native "$companion/lib")/*" com.maxrave.simpmusic.server.MainKt \

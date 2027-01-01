@@ -7,8 +7,8 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-sources=("$here/main.swift" "$here/../../iosApp/SimpMusic/AppleModel.swift")
+sources=("$here/main.swift" "$here/../../iosApp/SimpleMusic/AppleModel.swift")
 if [ -x "$1" ] && [ -z "$(find "${sources[@]}" "$here/build.sh" -newer "$1")" ]; then exit; fi
 mkdir -p "$(dirname "$1")"
 xcrun --sdk macosx swiftc -O -swift-version 6 -module-name SimpMusicAppleModel -target arm64-apple-macos15.0 \
-  -file-prefix-map "$here/../..=simpmusic" -Xlinker -headerpad -Xlinker 0xFF -o "$1" "${sources[@]}"
+  -file-prefix-map "$here/../..=simplemusic" -Xlinker -headerpad -Xlinker 0xFF -o "$1" "${sources[@]}"

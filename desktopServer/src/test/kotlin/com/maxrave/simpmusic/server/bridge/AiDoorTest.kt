@@ -1,5 +1,5 @@
 /*
- * SimpMusic - https://github.com/maxrave-dev/SimpMusic
+ * SimpleMusic - https://github.com/Loukious/SimpleMusic
  * Copyright (C) 2023-present maxrave-dev and contributors
  *
  * Licensed under the GNU General Public License v3.0 with additional terms
@@ -7,10 +7,10 @@
  * - Do not use this code in closed-source or non-GPL software. Any software
  *   that includes it and is distributed must be released, with its full
  *   source code, under the GPL v3.
- * - Keep this notice intact and show "Based on SimpMusic by maxrave-dev"
+ * - Keep this notice intact and show "Based on SimpleMusic by maxrave-dev"
  *   in the app's About or Credits screen.
  * - Give modified versions a different name, application ID and icon, and do
- *   not use the SimpMusic name or logo.
+ *   not use the SimpleMusic name or logo.
  * - Do not use this code to train, fine-tune or evaluate AI models.
  *
  * Violations will be reported, including DMCA takedown notices to the
@@ -107,7 +107,7 @@ class AiDoorTest {
         ) = AiToolAnswer("$name for $caller, open: ${stillOpen()}")
     }
 
-    /** Stands in for simpmusic-mcp --listen: says [word], then runs until its stdin closes. */
+    /** Stands in for simplemusic-mcp --listen: says [word], then runs until its stdin closes. */
     private class Program(word: String) : Process() {
         val order = ByteArrayOutputStream()
         private val ended = CountDownLatch(1)
@@ -145,8 +145,8 @@ class AiDoorTest {
     private val programs = mutableListOf<Program>()
     private var word = "listening"
     private val door =
-        AiDoor(tools, folder, AiProgram("/simpmusic-mcp", null, appImage = null, isWindows = false), addresses = { listOf("address") }) { command ->
-            assertEquals(listOf("/simpmusic-mcp", "--listen"), command)
+        AiDoor(tools, folder, AiProgram("/simplemusic-mcp", null, appImage = null, isWindows = false), addresses = { listOf("address") }) { command ->
+            assertEquals(listOf("/simplemusic-mcp", "--listen"), command)
             Program(word).also { programs += it }
         }
 
@@ -220,7 +220,7 @@ class AiDoorTest {
             val proof = door.prove("abc", isDoor = false)!!
             val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(written().text("token")!!.encodeToByteArray(), "HmacSHA256")) }
             assertEquals(written().text("run"), proof.run)
-            assertEquals(mac.doFinal("simpmusic-ai-tools\n${proof.run}\nabc".encodeToByteArray()).toHexString(), proof.proof)
+            assertEquals(mac.doFinal("simplemusic-ai-tools\n${proof.run}\nabc".encodeToByteArray()).toHexString(), proof.proof)
             assertNull(door.prove("abc", isDoor = true))
         }
 
@@ -336,7 +336,7 @@ class AiDoorTest {
             tools.views.emit(AiToolView(AiToolViewKind.LISTEN_TOGETHER))
             tools.reordered.emit(7)
             // The agent's own changes stand in its chat.
-            tools.uses.emit(AiToolUse(AiCaller.AGENT, "SimpMusic", AiToolChange.QUEUE_CLEARED))
+            tools.uses.emit(AiToolUse(AiCaller.AGENT, "SimpleMusic", AiToolChange.QUEUE_CLEARED))
             tools.uses.emit(AiToolUse(AiCaller.OUTSIDE, "Claude", null))
             tools.uses.emit(AiToolUse(AiCaller.OUTSIDE, "Claude", AiToolChange.SOUND_CHANGED))
             withTimeout(5_000) { while (told.size < 4) delay(10) }
@@ -356,10 +356,10 @@ class AiDoorTest {
     fun theCommandFitsHowTheAppWasInstalled() {
         fun command(path: String?, data: String? = null, appImage: String? = null, isWindows: Boolean = false) =
             AiProgram(path, data, appImage, isWindows).command
-        assertEquals("/App/simpmusic-mcp" to emptyList<String>(), command("/App/simpmusic-mcp"))
-        assertEquals("simpmusic-mcp" to emptyList<String>(), command("C:\\Apps\\simpmusic-mcp.exe", isWindows = true))
-        assertEquals("/SimpMusic.AppImage" to listOf("mcp"), command("/tmp/mount/simpmusic-mcp", appImage = "/SimpMusic.AppImage"))
-        assertEquals("/dev/simpmusic-mcp" to listOf("--data", "/data"), command("/dev/simpmusic-mcp", "/data", "/SimpMusic.AppImage", isWindows = true))
+        assertEquals("/App/simplemusic-mcp" to emptyList<String>(), command("/App/simplemusic-mcp"))
+        assertEquals("simplemusic-mcp" to emptyList<String>(), command("C:\\Apps\\simplemusic-mcp.exe", isWindows = true))
+        assertEquals("/SimpleMusic.AppImage" to listOf("mcp"), command("/tmp/mount/simplemusic-mcp", appImage = "/SimpleMusic.AppImage"))
+        assertEquals("/dev/simplemusic-mcp" to listOf("--data", "/data"), command("/dev/simplemusic-mcp", "/data", "/SimpleMusic.AppImage", isWindows = true))
         assertNotNull(command(null))
     }
 }

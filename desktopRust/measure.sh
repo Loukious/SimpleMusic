@@ -4,9 +4,9 @@
 # the sign-in.
 set -uo pipefail
 # With run.sh --hot the window runs from a folder of its own, and the server belongs to the process that stays behind it.
-app=$(pgrep -nf '/(simpmusic-desktop-rust|hot/windows/[0-9]+/SimpMusic|SimpMusic\.app/Contents/MacOS/[Ss]imp[Mm]usic)$')
+app=$(pgrep -nf '/(simplemusic-desktop-rust|hot/windows/[0-9]+/SimpleMusic|SimpleMusic\.app/Contents/MacOS/[Ss]imp[Mm]usic)$')
 if [ -z "$app" ]; then echo "The Rust app is not running." >&2; exit 1; fi
-server=$(pgrep -P "$app,$(ps -o ppid= -p "$app" | tr -d ' ')" -nf 'com\.maxrave\.simpmusic\.server\.MainKt')
+server=$(pgrep -P "$app,$(ps -o ppid= -p "$app" | tr -d ' ')" -nf 'com\.maxrave\.simplemusic\.server\.MainKt')
 case "$(ps -o args= -p "$app")" in */hot/windows/*) echo "== a hot reload build, which takes more than the app people run" ;; esac
 
 if [ "$(uname -s)" = Linux ]; then
@@ -45,7 +45,7 @@ if [ "$(uname -s)" = Linux ]; then
   "$jcmd" "$server" Compiler.codecache 2>&1 | grep -E 'used=' | cut -c1-110
   exit
 fi
-archive=$(ls -t "${TMPDIR:-/tmp}"/simpmusic-server-*.jsa "${TMPDIR:-/tmp}"/simpmusic-server-*.log 2>/dev/null | head -1)
+archive=$(ls -t "${TMPDIR:-/tmp}"/simplemusic-server-*.jsa "${TMPDIR:-/tmp}"/simplemusic-server-*.log 2>/dev/null | head -1)
 archive="${archive%.*}.jsa"
 if [ -n "$server" ] && [ ! -f "$archive" ]; then
   echo "== The server has no class file yet, so it takes far more than it will. Java writes the file as the app quits:"
